@@ -1,0 +1,52 @@
+﻿@model EcommerceWeb.Models.Product
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Chi tiết sản phẩm";
+    var specs = ViewBag.Specifications as List<EcommerceWeb.ViewModels.SpecificationItem>;
+}
+
+<div class="container mt-4">
+    <h2>@Model.Name</h2>
+
+    <p><strong>Giá:</strong> @Model.Price.ToString("N0") VNĐ</p>
+    <p><strong>Số lượng tồn:</strong> @Model.Stock</p>
+    <p><strong>Mô tả:</strong> @Model.Description</p>
+    <p><strong>Danh mục:</strong> @Model.Category?.Name</p>
+
+    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+    {
+        <div class="mb-3">
+            <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid" style="max-width:300px;" />
+        </div>
+    }
+
+    <!-- Specifications -->
+    @if (specs != null && specs.Any())
+    {
+        <h5>Thông số kỹ thuật</h5>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Thông số</th>
+                    <th>Giá trị</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in specs)
+                {
+                    <tr>
+                        <td>@s.Key</td>
+                        <td>@Html.Raw(s.Value.Replace("\n", "<br/>"))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="mt-3">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Sửa</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Xóa</a>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+    </div>
+</div>

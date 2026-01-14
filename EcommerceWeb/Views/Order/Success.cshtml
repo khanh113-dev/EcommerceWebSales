@@ -1,0 +1,160 @@
+﻿@model EcommerceWeb.Models.Order
+
+<section class="order-success spad py-5"
+         style="background-color:#f8f9fa; font-family: var(--font-main, 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif);">
+
+    <!-- FIX: reset heading trong trang success để không bị rule global h1-h6 ép style -->
+    <style>
+        .order-success h1,
+        .order-success h2,
+        .order-success h3,
+        .order-success h4,
+        .order-success h5,
+        .order-success h6,
+        .order-success p,
+        .order-success span,
+        .order-success a,
+        .order-success td,
+        .order-success th,
+        .order-success strong {
+            font-family: var(--font-main, "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif) !important;
+            letter-spacing: normal !important;
+            text-transform: none !important;
+        }
+
+        /* nếu bạn muốn riêng tiêu đề lớn vẫn in hoa */
+        .order-success .success-title {
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+        }
+    </style>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card shadow-sm border-0 rounded-3">
+
+                    <div class="card-body text-center p-5 border-bottom bg-white rounded-top-3">
+                        <div class="mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="#28a745" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
+                                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+                            </svg>
+                        </div>
+
+                        <!-- FIX: gắn class success-title để in hoa nhưng vẫn giữ font đúng -->
+                        <h2 class="fw-bold text-success success-title">ĐẶT HÀNG THÀNH CÔNG!</h2>
+
+                        <p class="text-muted fs-5">Cảm ơn bạn đã mua sắm tại cửa hàng của chúng tôi.</p>
+                        <p>Mã đơn hàng: <strong class="text-primary">#@Model.Id</strong></p>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <h5 class="fw-bold text-uppercase text-secondary border-bottom pb-2">Thông tin nhận hàng</h5>
+                                <p class="mb-1"><strong>Khách hàng:</strong> @Model.FullName</p>
+                                <p class="mb-1"><strong>Điện thoại:</strong> @Model.Phone</p>
+                                <p class="mb-1"><strong>Email:</strong> @Model.Email</p>
+                                <p class="mb-1"><strong>Địa chỉ:</strong> @Model.Address, @Model.City</p>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <h5 class="fw-bold text-uppercase text-secondary border-bottom pb-2">Thông tin đơn hàng</h5>
+                                <p class="mb-1"><strong>Ngày tạo:</strong> @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                                <p class="mb-1"><strong>Thanh toán:</strong> @Model.PaymentMethod</p>
+                                <p class="mb-1">
+                                    <strong>Trạng thái:</strong>
+                                    <span class="badge bg-warning text-dark">@Model.Status</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <h5 class="fw-bold text-uppercase text-secondary mb-3">Chi tiết sản phẩm</h5>
+                            <table class="table table-bordered table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th class="text-end">Đơn giá</th>
+                                        <th class="text-end">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Details)
+                                    {
+                                        <tr>
+                                            <td class="fw-medium">@item.ProductName</td>
+                                            <td class="text-center">x @item.Quantity</td>
+                                            <td class="text-end">@item.UnitPrice.ToString("#,##0") đ</td>
+                                            <td class="text-end fw-bold">@((item.UnitPrice * item.Quantity).ToString("#,##0")) đ</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="bg-white">
+                                    @{
+                                        var subTotal = Model.Details.Sum(x => x.UnitPrice * x.Quantity);
+                                        var discountAmount = subTotal - Model.Total;
+
+                                        // lấy mã (nếu có property CouponCode/VoucherCode/DiscountCode)
+                                        string couponCode = "";
+                                        try
+                                        {
+                                            var t = Model.GetType();
+                                            couponCode =
+                                            (t.GetProperty("CouponCode")?.GetValue(Model)?.ToString() ??
+                                            t.GetProperty("VoucherCode")?.GetValue(Model)?.ToString() ??
+                                            t.GetProperty("DiscountCode")?.GetValue(Model)?.ToString() ??
+                                            "");
+                                        }
+                                        catch { couponCode = ""; }
+                                    }
+
+                                    <tr>
+                                        <td colspan="3" class="text-end">Tạm tính:</td>
+                                        <td class="text-end">@Model.Subtotal.ToString("#,##0") đ</td>
+                                    </tr>
+
+                                    @if (discountAmount > 0)
+                                    {
+                                        <tr>
+                                            <td colspan="3" class="text-end text-success fw-bold">
+                                                <i class="fa fa-ticket"></i>
+                                                Đã áp mã giảm giá
+                                                @if (!string.IsNullOrWhiteSpace(couponCode))
+                                                {
+                                                    <span>(@couponCode)</span>
+                                                }
+                                                :
+                                            </td>
+                                            <td class="text-end text-success fw-bold">
+                                                -@discountAmount.ToString("#,##0") đ
+                                            </td>
+                                        </tr>
+                                    }
+
+                                    <tr>
+                                        <td colspan="3" class="text-end fw-bold fs-5 text-danger">TỔNG CỘNG:</td>
+                                        <td class="text-end fw-bold fs-5 text-danger">
+                                            @Model.Total.ToString("#,##0") đ
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-white border-0 text-center pb-5">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg rounded-pill px-4 me-2 shadow-sm">
+                            <i class="fa fa-shopping-cart"></i> Tiếp tục mua sắm
+                        </a>
+                        <a asp-controller="Order" asp-action="Status" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-lg rounded-pill px-4 shadow-sm">
+                            Xem trạng thái đơn hàng
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

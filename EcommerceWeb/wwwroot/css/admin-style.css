@@ -1,0 +1,290 @@
+﻿/* admin-style.css (NEW - đồng bộ với _AdminLayout đang dùng .sidebar/.admin-wrapper) */
+
+/* Font Poppins đã load trong Layout, không cần import thêm ở đây */
+
+:root {
+    --sidebar-width: 260px;
+    --bg: #f3f4f6;
+    --text: #2b2f36;
+    /* tone đỏ hồng giống bạn đang dùng */
+    --primary: #ff416c;
+    --primary-2: #ff4b2b;
+    --sidebar-bg: linear-gradient(180deg, #ff4b2b 0%, #ff416c 100%);
+    --card: #ffffff;
+    --border: #e9ecef;
+    --shadow: 0 10px 30px rgba(0,0,0,.06);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    font-size: .95rem;
+}
+
+/* Ẩn validation summary khi không có lỗi (tránh thanh đỏ/pink thừa) */
+.validation-summary-valid {
+    display: none !important;
+}
+
+.validation-summary-errors {
+    margin: 12px 0 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #fff5f5;
+    border: 1px solid #ffd6d6;
+    color: #b42318;
+}
+
+/* Layout */
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar fixed */
+.sidebar {
+    width: var(--sidebar-width);
+    background: var(--sidebar-bg);
+    color: #fff;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* tránh “mất miếng” do tràn */
+    box-shadow: 6px 0 18px rgba(0,0,0,.10);
+    z-index: 1000;
+}
+
+/* Brand */
+.sidebar-brand {
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 18px;
+    text-decoration: none;
+    color: #fff;
+    background: rgba(255,255,255,.10);
+}
+
+.sidebar-logo-img {
+    max-height: 46px;
+    max-width: 100%;
+    object-fit: contain;
+    /* KHÔNG filter -> không đổi màu logo */
+}
+
+/* User info */
+.user-info {
+    padding: 18px 16px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,.18);
+    background: rgba(0,0,0,.05);
+}
+
+.user-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    color: var(--primary-2);
+    box-shadow: 0 8px 16px rgba(0,0,0,.15);
+    font-size: 24px;
+}
+
+.user-name {
+    font-weight: 700;
+    letter-spacing: .2px;
+}
+
+.user-role {
+    opacity: .85;
+}
+
+/* Nav */
+.sidebar nav {
+    padding: 12px 0;
+    flex: 1;
+    overflow-y: auto;
+}
+
+    .sidebar nav a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        text-decoration: none;
+        color: rgba(255,255,255,.92);
+        font-weight: 600;
+        /* in hoa menu */
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        border-left: 4px solid transparent;
+        transition: .2s;
+    }
+
+        .sidebar nav a i {
+            width: 22px;
+            text-align: center;
+            font-size: 1.05rem;
+        }
+
+        .sidebar nav a:hover {
+            background: rgba(255,255,255,.14);
+            color: #fff;
+        }
+
+        /* Active (không dùng margin-right để khỏi tạo khoảng trắng “mất miếng”) */
+        .sidebar nav a.active {
+            background: #fff;
+            color: var(--primary);
+            border-left-color: #ffde59;
+            border-top-right-radius: 18px;
+            border-bottom-right-radius: 18px;
+            box-shadow: 0 8px 18px rgba(0,0,0,.10);
+        }
+
+/* Footer */
+.sidebar-footer {
+    margin-top: auto;
+    padding: 10px 0 14px;
+    border-top: 1px solid rgba(255,255,255,.18);
+    background: rgba(0,0,0,.08);
+}
+
+    .sidebar-footer form {
+        margin: 0;
+    }
+
+/* Link footer: thẳng hàng icon + chữ */
+.sidebar-footer-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    color: rgba(255,255,255,.92);
+    text-decoration: none;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+    .sidebar-footer-link i {
+        width: 22px;
+        text-align: center;
+        font-size: 1.05rem;
+    }
+
+    .sidebar-footer-link:hover {
+        background: rgba(255,255,255,.14);
+        color: #fff;
+    }
+
+.sidebar-logout {
+    color: #ffe3e3;
+}
+
+/* Content wrapper (chừa chỗ cho sidebar fixed) */
+.content-wrapper {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Top bar */
+.top-navbar {
+    height: 70px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 26px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.06);
+}
+
+.page-title h3 {
+    margin: 0;
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #222;
+    text-transform: uppercase; /* in hoa title */
+    letter-spacing: .5px;
+}
+
+.date-display {
+    font-size: .9rem;
+    color: #555;
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 999px;
+}
+
+/* Main content */
+.main-content {
+    padding: 22px 26px 30px;
+}
+
+/* Card chung (nếu cần dùng) */
+.card-custom {
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    padding: 18px;
+}
+
+/* Button đồng bộ cho admin form */
+.btn-admin {
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-admin-save {
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    color: #fff;
+}
+
+    .btn-admin-save:hover {
+        filter: brightness(.95);
+        color: #fff;
+    }
+
+.btn-admin-back {
+    background: transparent;
+    border: 1px solid #c9cdd4;
+    color: #343a40;
+}
+
+    .btn-admin-back:hover {
+        background: #f1f3f5;
+        color: #343a40;
+    }

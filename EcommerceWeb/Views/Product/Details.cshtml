@@ -1,0 +1,172 @@
+﻿@model EcommerceWeb.Models.Product
+@{
+    var specs = ViewBag.Specifications as List<EcommerceWeb.ViewModels.SpecificationItem>;
+}
+
+<style>
+    /* Styles cải tiến giao diện */
+    .product-image {
+        max-width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+        cursor: zoom-in;
+    }
+
+        .product-image:hover {
+            transform: scale(1.05);
+            cursor: zoom-in;
+        }
+
+    .product-title {
+        font-weight: 700;
+        font-size: 2rem;
+        margin-bottom: 0.3rem;
+        color: #222;
+    }
+
+    .product-price {
+        font-weight: 700;
+        font-size: 1.8rem;
+        color: #d9534f; /* Màu đỏ nổi bật */
+        margin-bottom: 1rem;
+    }
+
+    .product-description {
+        font-size: 1rem;
+        color: #555;
+        margin-top: 1rem;
+    }
+
+        .product-description strong {
+            color: #222;
+            font-weight: 600;
+        }
+
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+        font-weight: 600;
+        padding: 10px 25px;
+        border-radius: 6px;
+        transition: background-color 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+
+    .btn-outline-secondary {
+        border-radius: 6px;
+        padding: 10px 25px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .spec-table {
+        font-size: 1rem;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    }
+
+        .spec-table thead {
+            background-color: #f7f7f7;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .spec-table tbody tr:hover {
+            background-color: #f1f9ff;
+        }
+
+    .spec-title {
+        font-weight: 700;
+        color: #111;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        font-size: 1.4rem;
+    }
+
+    /* Responsive */
+    @@media (max-width: 767px) {
+        .product-title {
+            font-size: 1.5rem;
+        }
+
+        .product-price {
+            font-size: 1.4rem;
+        }
+
+        .btn-primary, .btn-outline-secondary {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+    }
+</style>
+
+<section class="product-details spad py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <!-- Ảnh sản phẩm -->
+            <div class="col-lg-6 mb-4 text-center">
+                <img src="@Model.ImageUrl" alt="@Model.Name" class="product-image" />
+            </div>
+
+            <!-- Thông tin sản phẩm -->
+            <div class="col-lg-6">
+                <h1 class="product-title">@Model.Name</h1>
+                <div class="product-price">@string.Format("{0:N0} VND", @Model.Price)</div>
+
+                <div class="product-description">
+                    <strong>Mô tả sản phẩm</strong>
+                    <p>@Model.Description</p>
+                </div>
+
+                <div class="mt-4 d-flex flex-wrap gap-3">
+                    <a asp-controller="Order" asp-action="Add" asp-route-id="@Model.Id" class="btn btn-primary">
+                        Thêm vào giỏ hàng
+                    </a>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                        Quay lại Shop
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Specifications -->
+        @if (specs != null && specs.Any())
+        {
+            <div class="row mt-5 justify-content-center">
+                <div class="col-lg-10 col-md-12">
+                    <h2 class="spec-title">Thông số kỹ thuật</h2>
+                    <div class="table-responsive">
+                        <table class="table table-bordered spec-table">
+                            <thead>
+                                <tr>
+                                    <th>Thông số</th>
+                                    <th>Giá trị</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var s in specs)
+                                {
+                                    <tr>
+                                        <td>@s.Key</td>
+                                        <td>@Html.Raw(s.Value.Replace("\n", "<br/>"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>

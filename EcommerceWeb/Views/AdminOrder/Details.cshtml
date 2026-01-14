@@ -1,0 +1,293 @@
+﻿@model EcommerceWeb.Models.Order
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng #" + Model.Id;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    // Tạm tính dựa trên chi tiết
+    var subTotal = Model?.Details?.Sum(x => x.UnitPrice * x.Quantity) ?? 0m;
+
+    // Nếu Total nhỏ hơn subtotal => coi như có giảm giá
+    var total = Model?.Total ?? 0m;
+    var discountAmount = subTotal > total ? (subTotal - total) : 0m;
+
+    // Nếu bạn có field CouponCode thì thay vào đây: var couponCode = Model.CouponCode;
+    var couponCode = "";
+}
+
+@functions {
+    public (string css, string text, string icon) StatusInfo(string status)
+    {
+        status ??= "Pending";
+
+        return status switch
+        {
+            "Pending" => ("badge bg-warning text-dark", "Chờ xử lý", "⏳"),
+            "Paid" => ("badge bg-info text-white", "Đã thanh toán", "☑️"),
+            "Shipped" => ("badge bg-primary text-white", "Đang giao hàng", "🚚"),
+            "Completed" => ("badge bg-success text-white", "Giao thành công", "✅"),
+            "Cancelled" => ("badge bg-secondary text-white", "Đã hủy", "❌"),
+            "ReturnRequested" => ("badge bg-warning text-dark", "Yêu cầu hoàn trả", "📦"),
+            _ => ("badge bg-light text-dark", status ?? "N/A", "ℹ️")
+        };
+    }
+
+    public string Money(decimal v) => string.Format("{0:N0} đ", v);
+}
+
+@{
+    var st = StatusInfo(Model?.Status);
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="h3 mb-1 text-gray-800">Chi tiết đơn hàng #@Model.Id</h1>
+        <div class="d-flex align-items-center" style="gap:10px;">
+            <span class="@st.css" style="padding:.45rem .75rem; border-radius: 999px;">
+                @st.icon @st.text
+            </span>
+            <small class="text-muted">
+                Ngày đặt: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+            </small>
+        </div>
+    </div>
+
+    <a asp-action="Index" class="btn btn-secondary btn-sm shadow-sm">
+        <i class="fa fa-arrow-left"></i> Quay lại
+    </a>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row">
+    <!-- LEFT -->
+    <div class="col-lg-8">
+        <!-- Products -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Danh sách sản phẩm</h6>
+                <small class="text-muted">Tổng dòng: @(Model?.Details?.Count ?? 0)</small>
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th class="text-right">Đơn giá</th>
+                                <th class="text-center">SL</th>
+                                <th class="text-right">Thành tiền</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var d in Model.Details)
+                            {
+                                <tr>
+                                    <td>@(d.Product?.Name ?? d.ProductName)</td>
+                                    <td class="text-right">@Money(d.UnitPrice)</td>
+                                    <td class="text-center">@d.Quantity</td>
+                                    <td class="text-right font-weight-bold">@Money(d.UnitPrice * d.Quantity)</td>
+                                </tr>
+                            }
+                        </tbody>
+
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-right font-weight-bold">Tạm tính:</td>
+                                <td class="text-right">@Money(subTotal)</td>
+                            </tr>
+
+                            @if (discountAmount > 0)
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-right font-weight-bold text-success">
+                                        <i class="fa fa-ticket"></i>
+                                        Đã áp mã giảm giá@(string.IsNullOrWhiteSpace(couponCode) ? "" : $" ({couponCode})"):
+                                    </td>
+                                    <td class="text-right text-success font-weight-bold">- @Money(discountAmount)</td>
+                                </tr>
+                            }
+
+                            <tr>
+                                <td colspan="3" class="text-right font-weight-bold" style="font-size: 16px;">
+                                    TỔNG CỘNG:
+                                </td>
+                                <td class="text-right text-danger font-weight-bold" style="font-size: 18px;">
+                                    @Money(total)
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                @* Cảnh báo nếu Total “bất thường” *@
+                @if (total > subTotal)
+                {
+                    <div class="alert alert-warning mt-3 mb-0">
+                        Tổng tiền đang lớn hơn tạm tính (khác thường). Kiểm tra lại logic tính Total/Subtotal.
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 bg-light d-flex align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-dark">Thao tác xử lý</h6>
+                <span class="@st.css" style="padding:.35rem .6rem; border-radius:999px;">
+                    @st.icon @st.text
+                </span>
+            </div>
+
+            <div class="card-body">
+
+                @* Pending / Paid *@
+                @if (Model.Status == "Pending" || Model.Status == "Paid")
+                {
+                    <p>Đơn hàng đang chờ xử lý. Bạn muốn làm gì?</p>
+
+                    <div class="d-flex flex-wrap" style="gap:10px;">
+                        <form asp-controller="AdminOrder" asp-action="StartShipping" asp-route-id="@Model.Id" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-primary btn-icon-split">
+                                <span class="icon text-white-50"><i class="fa fa-truck"></i></span>
+                                <span class="text">Xác nhận &amp; Giao hàng</span>
+                            </button>
+                        </form>
+
+                        <button type="button" class="btn btn-danger btn-icon-split" data-toggle="modal" data-target="#cancelModal">
+                            <span class="icon text-white-50"><i class="fa fa-times"></i></span>
+                            <span class="text">Hủy đơn hàng</span>
+                        </button>
+                    </div>
+                }
+
+                @* Shipped *@
+                else if (Model.Status == "Shipped")
+                {
+                    <div class="alert alert-info mb-3">
+                        <i class="fa fa-truck"></i> Đơn hàng đang được giao. Chờ khách xác nhận.
+                    </div>
+
+                    <form asp-controller="AdminOrder" asp-action="ForceComplete" asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('Bạn có chắc khách đã nhận được hàng?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success">
+                            Khách đã nhận (Admin xác nhận)
+                        </button>
+                    </form>
+                }
+
+                @* ReturnRequested *@
+                else if (Model.Status == "ReturnRequested")
+                {
+                    <div class="alert alert-warning">
+                        <strong>Lý do hoàn trả:</strong> @(Model.Notes ?? "Không có")
+                    </div>
+
+                    <div class="d-flex flex-wrap" style="gap:10px;">
+                        <form asp-controller="AdminOrder" asp-action="AcceptReturn" asp-route-id="@Model.Id" method="post"
+                              onsubmit="return confirm('Xác nhận nhận lại hàng và hoàn tiền?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-success">
+                                <i class="fa fa-check"></i> Đồng ý hoàn tiền
+                            </button>
+                        </form>
+
+                        <form asp-controller="AdminOrder" asp-action="RejectReturn" asp-route-id="@Model.Id" method="post"
+                              onsubmit="return confirm('Từ chối yêu cầu này?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fa fa-ban"></i> Từ chối
+                            </button>
+                        </form>
+                    </div>
+                }
+
+                @* Completed *@
+                else if (Model.Status == "Completed")
+                {
+                    <div class="alert alert-success mb-0">
+                        ✅ Đơn hàng đã hoàn thành.
+                    </div>
+                }
+
+                @* Cancelled *@
+                else if (Model.Status == "Cancelled")
+                {
+                    <div class="alert alert-secondary mb-0">
+                        ❌ Đơn hàng đã hủy.
+                    </div>
+                }
+
+                @* Fallback *@
+                else
+                {
+                    <div class="alert alert-light mb-0">
+                        Trạng thái hiện tại: <strong>@Model.Status</strong>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Thông tin khách hàng</h6>
+                <span class="@st.css" style="padding:.35rem .6rem; border-radius:999px;">
+                    @st.icon @st.text
+                </span>
+            </div>
+            <div class="card-body">
+                <p><strong>Họ tên:</strong> @Model.FullName</p>
+                <p><strong>SĐT:</strong> @Model.Phone</p>
+                <p><strong>Email:</strong> @Model.Email</p>
+                <p><strong>Địa chỉ:</strong> @Model.Address</p>
+                <hr />
+                <p class="mb-0"><strong>Ghi chú:</strong> @(string.IsNullOrWhiteSpace(Model.Notes) ? "Không có" : Model.Notes)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form asp-controller="AdminOrder" asp-action="CancelOrder" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Xác nhận hủy đơn</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Lý do hủy đơn:</label>
+                        <textarea name="reason" class="form-control" rows="3"
+                                  placeholder="VD: Hết hàng, Khách bom hàng..." required></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-danger">Hủy ngay</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

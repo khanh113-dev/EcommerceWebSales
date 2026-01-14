@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Panel</title>
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <!-- CSS admin -->
+    <link rel="stylesheet" href="~/css/admin-style.css" asp-append-version="true" />
+</head>
+
+<body>
+    <div class="admin-wrapper">
+        <aside class="sidebar">
+            <a href="/Admin" class="sidebar-brand">
+                <!-- ✅ Logo thật: đảm bảo file nằm ở wwwroot/images/logo.png -->
+                <img src="~/img/logo1.png" asp-append-version="true"
+                     alt="DKT SHOP LOGO" class="sidebar-logo-img" />
+
+                <!-- Nếu bạn muốn fallback thì để, nhưng đừng hide luôn bằng onerror -->
+                @* <span style="font-size: 1.2rem; font-weight:800;">
+                    <i class="fa-solid fa-bag-shopping"></i> DKT SHOP
+                </span> *@
+            </a>
+
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div class="user-name">Xin chào, Admin</div>
+                <small class="user-role">Quản trị viên hệ thống</small>
+            </div>
+
+            <nav>
+                <a asp-controller="Admin" asp-action="Revenue"
+                   class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "Revenue" ? "active" : "")">
+                    <i class="fa-solid fa-chart-pie"></i> Thống kê Doanh thu
+                </a>
+
+                <a asp-controller="AdminProduct" asp-action="Index"
+                   class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "AdminProduct" ? "active" : "")">
+                    <i class="fa-solid fa-box"></i> Quản lý Sản phẩm
+                </a>
+
+                <a asp-controller="AdminOrder" asp-action="Index"
+                   class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "AdminOrder" ? "active" : "")">
+                    <i class="fa-solid fa-clipboard-list"></i> Quản lý Đơn hàng
+                </a>
+
+                <a asp-controller="AdminAccount" asp-action="Index"
+                   class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "AdminAccount" ? "active" : "")">
+                    <i class="fa-solid fa-users-gear"></i> Quản lý tài khoản
+                </a>
+
+                <a asp-controller="Coupons" asp-action="Index"
+                   class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Coupons" ? "active" : "")">
+                    <i class="fa-solid fa-ticket"></i> Mã giảm giá
+                </a>
+
+                <a asp-controller="Categories" asp-action="Index"
+                   class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Categories" ? "active" : "")">
+                    <i class="fa-solid fa-layer-group"></i> Danh mục
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a asp-controller="Home" asp-action="Index" target="_blank" class="sidebar-footer-link">
+                    <i class="fa-solid fa-up-right-from-square"></i> Xem Website
+                </a>
+
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="sidebar-footer-link sidebar-logout">
+                        <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="content-wrapper">
+            <header class="top-navbar">
+                <div class="page-title">
+                    <h3>@ViewData["Title"]</h3>
+                </div>
+                <div class="date-display">
+                    <i class="fa-solid fa-calendar-day text-danger me-2"></i> @DateTime.Now.ToString("dd/MM/yyyy")
+                </div>
+            </header>
+
+            <main class="main-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/js/jquery-3.3.1.min.js"></script>
+    <script src="~/js/bootstrap.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

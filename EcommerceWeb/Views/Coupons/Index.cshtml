@@ -1,0 +1,91 @@
+﻿@model IEnumerable<EcommerceWeb.Models.Coupon>
+
+@{
+    ViewData["Title"] = "Quản lý Mã giảm giá";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">Danh sách mã khuyến mãi</h6>
+        <a asp-action="Create" class="btn btn-success btn-sm shadow-sm">
+            <i class="fa fa-plus-circle"></i> Tạo mã mới
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                <thead style="background-color: #f8f9fc;">
+                    <tr>
+                        <th>Mã Code</th>
+                        <th>Giá trị giảm</th>
+                        <th>Giới hạn/người</th>
+                        <th>Số lượng</th>
+                        <th>Hạn sử dụng</th>
+                        <th>Trạng thái</th>
+                        <th class="text-center" style="min-width: 200px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="align-middle font-weight-bold text-primary">@item.Code</td>
+
+                            <td class="align-middle font-weight-bold text-success">
+                                @if (item.DiscountType == "Percent")
+                                {
+                                    <span>@item.DiscountValue %</span>
+                                }
+                                else
+                                {
+                                    <span>@string.Format("{0:N0}", item.DiscountValue) đ</span>
+                                }
+                            </td>
+
+                            <td class="align-middle text-center">@item.UsageLimitPerUser</td>
+
+                            <td class="align-middle text-center">@item.Quantity</td>
+
+                            <td class="align-middle">
+                                @if (item.ExpiryDate < DateTime.Now)
+                                {
+                                    <span class="text-danger font-weight-bold" style="font-size: 13px;">
+                                        @item.ExpiryDate.ToString("dd/MM/yyyy") <br /> (Hết hạn)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-dark">@item.ExpiryDate.ToString("dd/MM/yyyy")</span>
+                                }
+                            </td>
+
+                            <td class="align-middle">
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge badge-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">Locked</span>
+                                }
+                            </td>
+
+                            <td class="text-center align-middle" style="white-space: nowrap;">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm mr-1" style="color:white" title="Sửa">
+                                    <i class="fa fa-pencil"></i>
+                                </a>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm mr-1" title="Xem chi tiết">
+                                    <i class="fa fa-eye"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" title="Xóa">
+                                    <i class="fa fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

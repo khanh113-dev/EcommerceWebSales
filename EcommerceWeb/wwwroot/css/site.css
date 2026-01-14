@@ -1,0 +1,821 @@
+﻿/* =========================
+   SITE.CSS (Overrides) - CLEAN, KHÔNG PHÁ THEME
+   - Font Be Vietnam Pro (không phá icon)
+   - Breadcrumb chữ trắng
+   - Header actions + dropdown đẹp, đồng bộ
+   - Footer sang, gạch xanh không lệch
+   - Chat: click được + open đúng
+   - Fix font giỏ hàng
+   ========================= */
+
+:root {
+    --font-main: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --primary: #0f172a;
+    --accent: #3b82f6;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --bg: #f8fafc;
+}
+
+/* ===== 1) FONT TOÀN SITE (KHÔNG PHÁ ICON) ===== */
+body {
+    font-family: var(--font-main) !important;
+    color: #333;
+}
+
+button, input, select, textarea {
+    font-family: var(--font-main) !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-main) !important;
+}
+
+/* ===== 2) BREADCRUMB / BANNER: CHỮ TRẮNG ===== */
+.breadcrumb-section,
+.breadcrumb-section * {
+    font-family: var(--font-main) !important;
+}
+
+    .breadcrumb-section .breadcrumb__text h1,
+    .breadcrumb-section .breadcrumb__text h2,
+    .breadcrumb-section .breadcrumb__text h3,
+    .breadcrumb-section .breadcrumb__option,
+    .breadcrumb-section .breadcrumb__option a,
+    .breadcrumb-section .breadcrumb__option span {
+        color: #fff !important;
+    }
+
+    /* Chỉ banner in hoa */
+    .breadcrumb-section .breadcrumb__text h1,
+    .breadcrumb-section .breadcrumb__text h2 {
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+/* =========================================================
+   3) HEADER (Actions + Search + Dropdown) - ĐẸP + ĐỒNG BỘ
+   ========================================================= */
+.sticky-header {
+    background: rgba(255,255,255,.98);
+    padding: 12px 0;
+    box-shadow: 0 1px 0 rgba(0,0,0,.05);
+    transition: .25s;
+    z-index: 9990;
+    position: relative;
+}
+
+    .sticky-header.is-sticky {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        padding: 8px 0;
+        box-shadow: 0 10px 30px rgba(15,23,42,.12);
+    }
+
+/* Search */
+.header-search-box form {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,.03);
+    transition: .2s;
+}
+
+    .header-search-box form:focus-within {
+        border-color: var(--primary);
+        box-shadow: 0 8px 22px rgba(15,23,42,.10);
+    }
+
+.header-search-box input {
+    flex: 1;
+    height: 44px;
+    border: 0 !important;
+    outline: none !important;
+    background: transparent !important;
+    padding: 0 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.header-search-box button {
+    width: 52px;
+    height: 44px;
+    border: 0 !important;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .2s;
+}
+
+    .header-search-box button:hover {
+        background: var(--accent);
+    }
+
+/* Icons group */
+.header-action-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.header-action-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #334155;
+    font-size: 18px;
+    position: relative;
+    transition: .18s;
+}
+
+    .header-action-btn:hover {
+        transform: translateY(-2px);
+        border-color: var(--primary);
+        color: var(--primary);
+        background: #f8fafc;
+    }
+
+.refined-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    background: #ef4444;
+    color: #fff;
+    min-width: 18px;
+    height: 18px;
+    line-height: 18px;
+    text-align: center;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,.12);
+}
+
+/* User pill */
+.user-dropdown {
+    position: relative;
+}
+
+.user-info-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px 6px 6px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: #fff;
+    cursor: pointer;
+    transition: .18s;
+}
+
+    .user-info-pill:hover {
+        border-color: var(--accent);
+        background: #f8fafc;
+        transform: translateY(-1px);
+    }
+
+.user-avatar-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+}
+
+.user-name-ellipsis {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 800;
+    font-size: 13px;
+    color: #0f172a;
+}
+
+/* Dropdown đẹp */
+.user-dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    min-width: 260px;
+    background: #fff;
+    border: 1px solid #f1f5f9;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.15);
+    overflow: hidden;
+    z-index: 99999;
+}
+
+    .user-dropdown-content.active {
+        display: block;
+    }
+
+.user-dropdown-hello {
+    padding: 14px 16px;
+    font-weight: 900;
+    color: #0f172a;
+    border-bottom: 1px solid #f1f5f9;
+    background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+}
+
+.user-dropdown-content a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-weight: 700;
+    color: #0f172a !important;
+    text-decoration: none;
+    transition: .15s;
+}
+
+    .user-dropdown-content a i {
+        width: 18px;
+        color: #64748b;
+    }
+
+    .user-dropdown-content a:hover {
+        background: #f8fafc;
+        color: var(--accent) !important;
+    }
+
+        .user-dropdown-content a:hover i {
+            color: var(--accent);
+        }
+
+.user-logout-btn {
+    width: 100%;
+    border: 0;
+    background: #fff;
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 900;
+    color: #ef4444;
+    border-top: 1px solid #f1f5f9;
+}
+
+    .user-logout-btn:hover {
+        background: #fff1f2;
+    }
+
+/* =========================================================
+   4) FOOTER - GẠCH XANH KHÔNG LỆCH + TEXT TRẮNG SANG
+   ========================================================= */
+.dkt-footer {
+    background: #0f172b;
+    color: rgba(255,255,255,.75);
+    padding: 60px 0 0;
+    font-family: var(--font-main) !important;
+    position: relative;
+    z-index: 1;
+}
+
+.footer-logo-box {
+    background: #fff;
+    display: inline-block;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    line-height: 1;
+}
+
+    .footer-logo-box img {
+        max-height: 40px;
+        width: auto;
+    }
+
+.footer-widget h6 {
+    color: #fff;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 16px;
+    margin: 0 0 22px;
+    position: relative;
+    padding-bottom: 12px;
+    display: inline-block; /* QUAN TRỌNG: để gạch căn giữa đúng */
+    left: 50%;
+    transform: translateX(-50%); /* canh giữa tiêu đề */
+    text-align: center;
+}
+
+    .footer-widget h6::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 0;
+        width: 52px;
+        height: 3px;
+        background: var(--accent);
+        border-radius: 2px;
+    }
+
+.contact-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+    .contact-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 14px;
+        color: rgba(255,255,255,.82);
+    }
+
+    .contact-list i {
+        color: var(--accent);
+        margin-top: 3px;
+    }
+
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+    .footer-links li {
+        margin-bottom: 12px;
+    }
+
+    .footer-links a {
+        color: rgba(255,255,255,.78);
+        font-weight: 700;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+        .footer-links a:hover {
+            color: #fff;
+            padding-left: 8px;
+        }
+
+.social-links {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+    .social-links a {
+        width: 46px;
+        height: 46px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,.10);
+        color: #fff;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+        .social-links a:hover {
+            background: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 18px rgba(59,130,246,.35);
+        }
+
+        /* TikTok SVG đồng bộ với icon FA */
+        .social-links a svg.tiktok-icon {
+            width: 18px;
+            height: 18px;
+            display: block;
+            fill: currentColor;
+        }
+
+/* Text “Đăng ký nhận tin...” trắng hơn + gọn đẹp */
+.footer-sub {
+    margin-top: 16px;
+    color: rgba(255,255,255,.78);
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
+
+.footer-copyright {
+    border-top: 1px solid rgba(255,255,255,.06);
+    margin-top: 40px;
+    padding: 22px 0;
+    text-align: center;
+    color: rgba(255,255,255,.55);
+    font-size: 14px;
+}
+
+/* =========================================================
+   5) CHAT - FIX CLICK + OPEN ĐÚNG + KHÔNG HIỆN “ĐANG SUY NGHĨ” LÚC ĐẦU
+   ========================================================= */
+.chat-btn, .chat-box {
+    z-index: 99999 !important;
+}
+
+.chat-btn {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    width: 60px;
+    height: 60px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(15,23,42,.28);
+    transition: .2s;
+}
+
+    .chat-btn:hover {
+        transform: scale(1.06) rotate(6deg);
+    }
+
+.chat-box {
+    display: none; /* luôn ẩn mặc định */
+    position: fixed;
+    right: 28px;
+    bottom: 100px;
+    width: 360px;
+    height: 520px;
+    background: #fff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,.15);
+    border: 1px solid rgba(0,0,0,.06);
+    flex-direction: column;
+}
+
+    .chat-box.open {
+        display: flex;
+    }
+/* chỉ hiện khi có class open */
+
+.chat-header {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 900;
+}
+
+.chat-body {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.message {
+    max-width: 82%;
+    padding: 12px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05);
+}
+
+.user-msg {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--accent), #2563eb);
+    color: #fff;
+    border-bottom-right-radius: 6px;
+}
+
+.bot-msg {
+    align-self: flex-start;
+    background: #fff;
+    border: 1px solid var(--border);
+    color: #0f172a;
+    border-bottom-left-radius: 6px;
+}
+
+/* QUAN TRỌNG: typing phải ẩn mặc định (JS sẽ show khi gửi) */
+.typing {
+    display: none;
+    padding: 0 16px 10px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.chat-footer {
+    padding: 14px;
+    border-top: 1px solid #eef2f7;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: #fff;
+}
+
+    .chat-footer input {
+        flex: 1;
+        height: 44px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 0 16px;
+        outline: none;
+        background: #f8fafc;
+        font-weight: 700;
+    }
+
+        .chat-footer input:focus {
+            background: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(59,130,246,.10);
+        }
+
+    .chat-footer button {
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: 999px;
+        background: var(--primary);
+        color: #fff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: .2s;
+    }
+
+        .chat-footer button:hover {
+            background: var(--accent);
+            transform: scale(1.05);
+        }
+
+/* =========================================================
+   6) FIX FONT GIỎ HÀNG (mấy chỗ theme bị rớt font)
+   ========================================================= */
+.shoping__cart__table,
+.shoping__cart__table *,
+.shoping__checkout,
+.shoping__checkout *,
+.cart__item__text,
+.cart__item__text * {
+    font-family: var(--font-main) !important;
+}
+
+/* =========================================================
+   7) BADGE RUNG LẠI (dùng class .dkt-bounce trong JS)
+   ========================================================= */
+@keyframes dkt-bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+.dkt-bounce {
+    animation: dkt-bounce .5s ease 2;
+}
+
+/* =========================================================
+   8) ICON FONTS: luôn để cuối để không bị font-main phá
+   ========================================================= */
+.fa, i.fa, span.fa {
+    font-family: "FontAwesome" !important;
+    font-style: normal !important;
+    font-weight: normal !important;
+}
+
+[class^="icon_"], [class*=" icon_"] {
+    font-family: "ElegantIcons" !important;
+    font-style: normal !important;
+    font-weight: normal !important;
+}
+/* Toast font đồng bộ */
+.swal2-popup, .swal2-title, .swal2-html-container {
+    font-family: var(--font-main) !important;
+}
+
+/* Bounce + shake nhẹ */
+@keyframes dkt-bounce {
+    0%,100% {
+        transform: translateY(0) scale(1);
+    }
+
+    30% {
+        transform: translateY(-5px) scale(1.05);
+    }
+
+    60% {
+        transform: translateY(0) scale(0.98);
+    }
+}
+
+.dkt-bounce {
+    animation: dkt-bounce .55s ease 1;
+}
+
+@keyframes dkt-shake {
+    0% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-4px);
+    }
+
+    50% {
+        transform: translateX(4px);
+    }
+
+    75% {
+        transform: translateX(-3px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+.dkt-shake {
+    animation: dkt-shake .25s ease 1;
+}
+
+/* Badge chắc chắn hiện đúng */
+.refined-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    border: 2px solid #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,.15);
+}
+.swal2-popup, .swal2-title, .swal2-html-container {
+    font-family: var(--font-main) !important;
+}
+/* ===== SweetAlert2 modal giống kiểu bạn muốn ===== */
+.swal2-popup {
+    border-radius: 16px !important;
+    padding: 22px 22px 18px !important;
+    font-family: var(--font-main) !important;
+}
+
+.swal2-title,
+.swal2-html-container,
+.swal2-content {
+    font-family: var(--font-main) !important;
+}
+
+.swal2-styled.swal2-confirm {
+    border-radius: 10px !important;
+    padding: 10px 22px !important;
+    font-weight: 800 !important;
+    background: #6366f1 !important; /* tím nhẹ giống hình */
+    box-shadow: 0 10px 20px rgba(99,102,241,.18) !important;
+}
+
+/* ===== Bounce icon tim/gio hang (rung) ===== */
+@keyframes dkt-bounce {
+    0%,100% {
+        transform: translateY(0) scale(1);
+    }
+
+    30% {
+        transform: translateY(-4px) scale(1.06);
+    }
+
+    60% {
+        transform: translateY(0) scale(0.98);
+    }
+}
+
+.dkt-bounce {
+    animation: dkt-bounce .55s ease 1;
+}
+
+/* Rung nhẹ badge theo */
+.header-action-btn.dkt-bounce .refined-badge,
+.header-action-btn.dkt-bounce .js-cart-badge,
+.header-action-btn.dkt-bounce .js-wishlist-badge {
+    animation: dkt-bounce .55s ease 1;
+}
+@keyframes dkt-shake {
+    0%,100% {
+        transform: translateX(0);
+    }
+
+    20% {
+        transform: translateX(-6px);
+    }
+
+    40% {
+        transform: translateX(6px);
+    }
+
+    60% {
+        transform: translateX(-4px);
+    }
+
+    80% {
+        transform: translateX(4px);
+    }
+}
+
+.dkt-shake {
+    animation: dkt-shake .42s ease;
+}
+
+
+.dkt-bounce {
+    animation: dkt-bounce .55s ease 1;
+}
+/* Dropdown user đẹp hơn */
+.user-dropdown-content {
+    border-radius: 16px !important;
+    overflow: hidden;
+}
+
+.user-dropdown-hello {
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    color: #0f172a !important;
+    padding: 14px 16px !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+}
+
+.user-dropdown-content a {
+    padding: 12px 16px !important;
+    font-weight: 800 !important;
+}
+
+    .user-dropdown-content a i {
+        opacity: .8;
+    }
+/* ===== LOGIN PILL (khi logout) đẹp & thẳng hàng với icon ===== */
+.login-btn-pill {
+    height: 44px;
+    padding: 0 16px !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-family: var(--font-main) !important;
+    font-size: 13px;
+    font-weight: 800;
+    background: #fff !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    text-decoration: none !important;
+    box-shadow: 0 6px 18px rgba(15,23,42,.08);
+    transition: .2s ease;
+}
+
+    .login-btn-pill:hover {
+        transform: translateY(-2px);
+        border-color: #0f172a !important;
+        box-shadow: 0 10px 22px rgba(15,23,42,.12);
+    }
+
+/* Cho pill nằm “đẹp” cùng hàng với 2 icon */
+.sticky-header .header-action-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}

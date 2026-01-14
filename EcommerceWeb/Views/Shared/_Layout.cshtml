@@ -1,0 +1,490 @@
+﻿@using EcommerceWeb.Helpers
+@using EcommerceWeb.Models
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+
+@inject UserManager<AppUser> UserManager
+@inject SignInManager<AppUser> SignInManager
+@inject EcommerceWeb.Data.AppDbContext _context
+
+@{
+    int cartCount = 0;
+    int wishlistCount = 0;
+    string displayName = "Khách hàng";
+
+    if (SignInManager.IsSignedIn(User))
+    {
+        var user = await UserManager.GetUserAsync(User);
+        var userId = user?.Id;
+        displayName = user?.FullName ?? user?.UserName ?? "Khách hàng";
+
+        if (userId != null)
+        {
+            cartCount = _context.Carts.Count(c => c.UserId == userId);
+            wishlistCount = _context.Wishlists.Count(w => w.UserId == userId);
+        }
+    }
+    else
+    {
+        var cart = Context.Session.GetObjectFromJson<List<CartItem>>("Cart") ?? new List<CartItem>();
+        cartCount = cart.Count;
+
+        var wishlist = Context.Session.GetObjectFromJson<List<int>>("Wishlist") ?? new List<int>();
+        wishlistCount = wishlist.Count;
+    }
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DKT Shop Premium</title>
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Vendor CSS -->
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/font-awesome.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/elegant-icons.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/jquery-ui.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nice-select.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/owl.carousel.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/slicknav.min.css" asp-append-version="true" />
+
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+
+    <!-- Overrides (LUÔN để cuối) -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+</head>
+
+<body>
+
+    <header class="sticky-header">
+        <div class="container">
+            <div class="row align-items-center">
+
+                <!-- Logo -->
+                <div class="col-lg-3 col-md-3 col-6">
+                    <div class="header__logo">
+                        <a asp-controller="Home" asp-action="Index">
+                            <img src="~/img/logo1.png" alt="DKT SHOP">
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="col-lg-5 col-md-6 d-none d-md-block">
+                    <div class="header-search-box">
+                        <form asp-controller="Product" asp-action="Index" method="get" class="header__search">
+                            <input type="text" name="search" value="@ViewData["CurrentSearch"]"
+                                   placeholder="Bạn cần tìm gì? (VD: RTX 4060)..." />
+                            <button type="submit"><i class="fa fa-search"></i></button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="col-lg-4 col-md-3 col-6">
+                    <div class="header-action-group">
+
+                        <a href="/Wishlist/Index" class="header-action-btn js-wishlist-btn" title="Danh sách yêu thích">
+                            <i class="fa fa-heart-o"></i>
+                            <span class="refined-badge js-wishlist-badge" style="@(wishlistCount > 0 ? "display:inline-block;" : "display:none;")">
+                                @wishlistCount
+                            </span>
+                        </a>
+
+                        <a href="/Order/Cart" class="header-action-btn js-cart-btn" title="Giỏ hàng">
+                            <i class="fa fa-shopping-bag"></i>
+                            <span class="refined-badge js-cart-badge" style="@(cartCount > 0 ? "display:inline-block;" : "display:none;")">
+                                @cartCount
+                            </span>
+                        </a>
+
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <div class="user-dropdown">
+                                <div class="user-info-pill" id="user-btn">
+                                    <div class="user-avatar-circle">
+                                        <i class="fa fa-user"></i>
+                                    </div>
+                                    <span class="user-name-ellipsis">@displayName</span>
+                                    <i class="fa fa-angle-down" id="user-arrow"></i>
+                                </div>
+
+                                <div class="user-dropdown-content" id="user-dropdown">
+                                    <div class="user-dropdown-hello">Xin chào, @displayName</div>
+
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <a asp-controller="Admin" asp-action="Index" class="text-danger">
+                                            <i class="fa fa-cogs"></i> Quản trị
+                                        </a>
+                                    }
+
+                                    <a asp-controller="Profile" asp-action="Index">
+                                        <i class="fa fa-id-card-o"></i> Hồ sơ
+                                    </a>
+
+                                    <a asp-controller="Order" asp-action="MyOrders">
+                                        <i class="fa fa-cube"></i> Đơn hàng
+                                    </a>
+
+                                    <form asp-controller="Account" asp-action="Logout" method="post" id="logoutForm">
+                                        <button type="submit" class="user-logout-btn">
+                                            <i class="fa fa-sign-out"></i> Đăng xuất
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="login-btn-pill">
+                                Đăng nhập
+                            </a>
+                        }
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <div class="container-fluid p-0">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="dkt-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                    <div class="footer-about">
+                        <div class="footer-logo-box">
+                            <a asp-controller="Home" asp-action="Index">
+                                <img src="~/img/logo1.png" alt="DKT Shop">
+                            </a>
+                        </div>
+                        <ul class="contact-list">
+                            <li><i class="fa fa-map-marker"></i> <span>27/60 Điện Biên Phủ, P.15, Q.Bình Thạnh, TP.HCM</span></li>
+                            <li><i class="fa fa-phone"></i> <span>0987.654.321</span></li>
+                            <li><i class="fa fa-envelope"></i> <span>support@dktshop.com</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 col-sm-6 mb-4">
+                    <div class="footer-widget">
+                        <h6>Liên kết nhanh</h6>
+                        <ul class="footer-links">
+                            <li><a href="#">Về DKT Shop</a></li>
+                            <li><a asp-controller="Product" asp-action="Index">Cửa hàng linh kiện</a></li>
+                            <li><a href="#">Chính sách bảo hành</a></li>
+                            <li><a href="#">Điều khoản dịch vụ</a></li>
+                            <li><a href="#">Tra cứu đơn hàng</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-12 col-sm-6">
+                    <div class="footer-widget">
+                        <h6>Kết nối với chúng tôi</h6>
+                        <div class="social-links">
+                            <a href="#"><i class="fa fa-facebook"></i></a>
+                            <a href="#"><i class="fa fa-instagram"></i></a>
+                            <a href="#"><i class="fa fa-youtube-play"></i></a>
+                            <a href="#" aria-label="TikTok">
+                                <svg class="tiktok-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+                                    <path d="M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a90.25,90.25,0,1,0,43.7,77.79V83h87.08v4.5A137.72,137.72,0,0,0,448,209.91Z" />
+                                </svg>
+                            </a>
+                        </div>
+                        <p class="footer-sub">Đăng ký nhận tin để không bỏ lỡ các ưu đãi khủng từ DKT Shop.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-copyright">
+                &copy; 2026 DKT Shop. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Chat -->
+    <div class="chat-btn" onclick="toggleChat()" title="Chat với AI">
+        <i class="fa fa-comments"></i>
+    </div>
+
+    <div class="chat-box" id="chatBox" aria-hidden="true">
+        <div class="chat-header">
+            <span><i class="fa fa-bolt"></i> Trợ lý AI DKT</span>
+            <i class="fa fa-times" onclick="toggleChat()"></i>
+        </div>
+
+        <div class="chat-body" id="chatBody">
+            <div class="message bot-msg">
+                Xin chào! Tôi là AI hỗ trợ của DKT Shop.<br />
+                Bạn muốn mua máy để làm gì (đọc báo / làm việc / học / chơi game)? Ngân sách bao nhiêu ạ?
+            </div>
+        </div>
+
+        <div class="typing" id="typingIndicator">
+            <i class="fa fa-circle-o-notch fa-spin"></i> AI đang suy nghĩ...
+        </div>
+
+        <div class="chat-footer">
+            <input type="text" id="chatInput" placeholder="Nhập câu hỏi (VD: Tư vấn VGA 10 triệu)..." />
+            <button type="button" onclick="sendMessage()"><i class="fa fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Vendor JS -->
+    <script src="~/js/jquery-3.3.1.min.js" asp-append-version="true"></script>
+    <script src="~/js/bootstrap.min.js" asp-append-version="true"></script>
+    <script src="~/js/jquery.nice-select.min.js" asp-append-version="true"></script>
+    <script src="~/js/jquery-ui.min.js" asp-append-version="true"></script>
+    <script src="~/js/jquery.slicknav.js" asp-append-version="true"></script>
+    <script src="~/js/mixitup.min.js" asp-append-version="true"></script>
+    <script src="~/js/owl.carousel.min.js" asp-append-version="true"></script>
+    <script src="~/js/main.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        // Sticky header
+        window.addEventListener("scroll", function () {
+          var header = document.querySelector(".sticky-header");
+          if (!header) return;
+          header.classList.toggle("is-sticky", window.scrollY > 50);
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+          // luôn ẩn typing lúc load (tránh “chưa hỏi đã suy nghĩ”)
+          var typing = document.getElementById("typingIndicator");
+          if (typing) typing.style.display = "none";
+
+          // Dropdown user
+          var userBtn = document.getElementById("user-btn");
+          var dropdown = document.getElementById("user-dropdown");
+          if (userBtn && dropdown) {
+            userBtn.addEventListener("click", function (e) {
+              e.stopPropagation();
+              dropdown.classList.toggle("active");
+            });
+            document.addEventListener("click", function () { dropdown.classList.remove("active"); });
+            dropdown.addEventListener("click", function (e) { e.stopPropagation(); });
+          }
+
+          // Clear chatHistory khi logout
+          var logoutForm = document.getElementById("logoutForm");
+          if (logoutForm) {
+            logoutForm.addEventListener("submit", function () {
+              sessionStorage.removeItem("chatHistory");
+            });
+          }
+
+          loadChatHistory();
+        });
+
+        // Chat open/close (dùng class open -> CSS quyết định display + click)
+        function toggleChat() {
+          var chatBox = document.getElementById("chatBox");
+          if (!chatBox) return;
+          var isOpen = chatBox.classList.toggle("open");
+          chatBox.setAttribute("aria-hidden", (!isOpen).toString());
+
+          if (isOpen) {
+            setTimeout(function () {
+              var body = document.getElementById("chatBody");
+              if (body) body.scrollTop = body.scrollHeight;
+            }, 30);
+          }
+        }
+
+        function saveMessageToStorage(role, content) {
+          var history = JSON.parse(sessionStorage.getItem("chatHistory")) || [];
+          history.push({ role: role, content: content });
+          sessionStorage.setItem("chatHistory", JSON.stringify(history));
+        }
+
+        function loadChatHistory() {
+          var history = JSON.parse(sessionStorage.getItem("chatHistory")) || [];
+          var chatBody = document.getElementById("chatBody");
+          if (!chatBody) return;
+
+          if (history.length > 0) {
+            chatBody.innerHTML = "";
+            history.forEach(function (msg) {
+              var div = document.createElement("div");
+              div.className = msg.role === "user" ? "message user-msg" : "message bot-msg";
+              div.innerHTML = (msg.content || "").replace(/\n/g, "<br>");
+              chatBody.appendChild(div);
+            });
+            chatBody.scrollTop = chatBody.scrollHeight;
+          }
+        }
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && document.activeElement && document.activeElement.id === "chatInput") {
+            e.preventDefault();
+            sendMessage();
+          }
+        });
+
+        function sendMessage() {
+          var input = document.getElementById("chatInput");
+          var chatBody = document.getElementById("chatBody");
+          if (!input || !chatBody) return;
+
+          var message = input.value.trim();
+          if (!message) return;
+
+          chatBody.insertAdjacentHTML("beforeend", `<div class="message user-msg">${message}</div>`);
+          saveMessageToStorage("user", message);
+
+          input.value = "";
+          chatBody.scrollTop = chatBody.scrollHeight;
+
+          var typing = document.getElementById("typingIndicator");
+          if (typing) typing.style.display = "block";
+
+          $.post("/Chat/SendMessage", { message: message }, function (response) {
+            if (typing) typing.style.display = "none";
+
+            if (response && response.success) {
+              var answer = response.answer || "";
+              chatBody.insertAdjacentHTML("beforeend", `<div class="message bot-msg">${answer.replace(/\n/g, "<br>")}</div>`);
+              saveMessageToStorage("bot", answer);
+            } else {
+              chatBody.insertAdjacentHTML("beforeend", `<div class="message bot-msg">Xin lỗi, hệ thống AI đang bảo trì.</div>`);
+            }
+            chatBody.scrollTop = chatBody.scrollHeight;
+          }).fail(function () {
+            if (typing) typing.style.display = "none";
+            chatBody.insertAdjacentHTML("beforeend", `<div class="message bot-msg">Mất kết nối với Server. Vui lòng thử lại.</div>`);
+            chatBody.scrollTop = chatBody.scrollHeight;
+          });
+        }
+
+        // =========================
+        // 1) THÔNG BÁO (không cần OK)
+        // - Hiện kiểu modal giống hình bạn gửi
+        // - Tự tắt (timer), không chặn thao tác
+        // =========================
+        window.dktModal = function (title, text, icon) {
+          if (!window.Swal) return;
+          Swal.fire({
+            icon: icon || 'info',
+            title: title || 'Thông báo',
+            text: text || '',
+            showConfirmButton: false,     // <<< không nút OK
+            timer: 1350,                  // <<< tự tắt
+            timerProgressBar: true,
+            allowOutsideClick: true,
+            allowEscapeKey: true
+          });
+        };
+
+        // =========================
+        // 2) BOUNCE ICON + SHAKE MÀN HÌNH
+        // =========================
+                function bounceIcon(selector) {
+          var el = document.querySelector(selector);
+          if (!el) return;
+          el.classList.remove("dkt-bounce");
+          void el.offsetWidth; // reset animation
+          el.classList.add("dkt-bounce");
+        }
+
+
+        // =========================
+        // 3) UPDATE BADGE + RUNG ĐÚNG NÚT
+        // =========================
+        window.updateCartBadge = function (count) {
+          var badge = $(".js-cart-badge");
+          badge.text(count);
+          if (count > 0) badge.css("display", "inline-block");
+          else badge.hide();
+
+          bounceIcon(".js-cart-btn"); // rung cả nút tròn
+        };
+
+        window.updateWishlistBadge = function (count) {
+          var badge = $(".js-wishlist-badge");
+          badge.text(count);
+          if (count > 0) badge.css("display", "inline-block");
+          else badge.hide();
+
+          bounceIcon(".js-wishlist-btn");
+        };
+
+        // =========================
+        // 4) ADD TO CART / WISHLIST
+        // - Có popup tự tắt + bounce + shake
+        // =========================
+        window.addToCart = function (productId) {
+          $.ajax({
+            url: '/Order/AddToCartAJAX',
+            type: 'POST',
+            data: { id: productId },
+            success: function (res) {
+              if (res && res.success) {
+                window.updateCartBadge(res.count || 0);
+                dktModal('Thông báo', res.message || 'Đã thêm vào giỏ hàng!', 'success');
+              } else {
+                dktModal('Thông báo', (res && res.message) ? res.message : 'Thao tác thất bại', 'error');
+              }
+            },
+            error: function () {
+              dktModal('Thông báo', 'Không thể kết nối tới Server', 'error');
+            }
+          });
+        };
+
+        window.addWishlist = function (productId) {
+          $.ajax({
+            url: '/Wishlist/AddToWishlistAjax',
+            type: 'POST',
+            data: { id: productId },
+            success: function (res) {
+              if (res && res.success) {
+                window.updateWishlistBadge(res.count || 0);
+                dktModal('Thông báo', res.message || 'Đã thêm vào mục yêu thích!', 'success');
+              } else {
+                // đã có trong wishlist -> info
+                dktModal('Thông báo', (res && res.message) ? res.message : 'Sản phẩm đã có trong mục yêu thích!', 'info');
+              }
+            },
+            error: function (xhr) {
+              if (xhr.status === 401) {
+                Swal.fire({
+                  title: 'Yêu cầu đăng nhập',
+                  text: 'Bạn cần đăng nhập để thả tim!',
+                  icon: 'warning',
+                  showCancelButton: true,
+                  confirmButtonText: 'Đăng nhập ngay',
+                  cancelButtonText: 'Hủy'
+                }).then((r) => { if (r.isConfirmed) window.location.href = '/Account/Login'; });
+              } else {
+                dktModal('Thông báo', 'Không thể kết nối server!', 'error');
+              }
+            }
+          });
+        };
+    </script>
+
+
+
+</body>
+</html>

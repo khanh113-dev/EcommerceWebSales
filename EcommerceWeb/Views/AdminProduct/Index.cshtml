@@ -1,0 +1,111 @@
+﻿@model IEnumerable<EcommerceWeb.Models.Product>
+
+@{
+    ViewData["Title"] = "Quản lý sản phẩm";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">Danh sách sản phẩm hiện có</h6>
+
+        <a asp-action="Create" class="btn btn-success btn-sm shadow-sm">
+            <i class="fa fa-plus-circle"></i> Thêm sản phẩm mới
+        </a>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <form asp-controller="AdminProduct" asp-action="Index" method="get" id="filterForm">
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-primary text-white font-weight-bold" style="border: none;">
+                                <i class="fa fa-filter"></i>&nbsp; Lọc theo:
+                            </span>
+                        </div>
+
+                        <select name="categoryId" class="form-control" onchange="document.getElementById('filterForm').submit();" style="border-left: none; font-weight: 500; cursor: pointer;">
+                            <option value="">-- Tất cả sản phẩm --</option>
+                            @if (ViewBag.Categories != null)
+                            {
+                                foreach (var cat in ViewBag.Categories)
+                                {
+                                    // Kiểm tra id nào đang chọn để thêm thuộc tính selected
+                                    if (ViewBag.CurrentCategoryId != null && ViewBag.CurrentCategoryId == cat.Id)
+                                    {
+                                        <option value="@cat.Id" selected>@cat.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@cat.Id">@cat.Name</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-md-6 text-right d-flex align-items-center justify-content-end">
+                <span class="text-gray-600 font-italic">
+                    Hiển thị <strong>@Model.Count()</strong> sản phẩm
+                </span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                <thead style="background-color: #f8f9fc;">
+                    <tr>
+                        <th class="text-center" style="width: 50px;">STT</th>
+                        <th class="text-center" style="width: 100px;">Ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Giá bán</th>
+                        <th>Danh mục</th>
+                        <th class="text-center" style="width: 250px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int stt = 1;
+                    }
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-center align-middle">@stt</td>
+                            <td class="text-center align-middle">
+                                <img src="@item.ImageUrl" alt="@item.Name" style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; border: 1px solid #ddd;">
+                            </td>
+                            <td class="align-middle" style="font-weight: 500;">
+                                @item.Name
+                            </td>
+                            <td class="align-middle text-danger font-weight-bold">
+                                @string.Format("{0:N0}", item.Price) đ
+                            </td>
+                            <td class="align-middle">
+                                <span class="badge badge-secondary" style="font-size: 13px; font-weight: normal;">
+                                    @(item.Category?.Name ?? "Chưa phân loại")
+                                </span>
+                            </td>
+                            <td class="text-center align-middle" style="white-space: nowrap;">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm mr-1" title="Xem chi tiết">
+                                    <i class="fa fa-eye"></i> Chi tiết
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm mr-1" style="color: white;" title="Chỉnh sửa">
+                                    <i class="fa fa-pencil"></i> Sửa
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" title="Xóa bỏ">
+                                    <i class="fa fa-trash"></i> Xóa
+                                </a>
+                            </td>
+                        </tr>
+                        stt++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

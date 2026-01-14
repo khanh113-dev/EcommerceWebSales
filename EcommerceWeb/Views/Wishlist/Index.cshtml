@@ -1,0 +1,182 @@
+﻿@model IEnumerable<EcommerceWeb.Models.Product>
+
+@{
+    ViewData["Title"] = "Sản phẩm yêu thích";
+}
+
+<section class="breadcrumb-section set-bg" data-setbg="https://images.unsplash.com/photo-1552831388-6a0b3575b32a?q=80&w=1920&auto=format&fit=crop" style="background-image: url('https://images.unsplash.com/photo-1552831388-6a0b3575b32a?q=80&w=1920&auto=format&fit=crop'); position: relative;">
+    <div style="position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6);"></div>
+    <div class="container" style="position: relative; z-index: 2;">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="breadcrumb__text">
+                    <h2 style="color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">Sản phẩm yêu thích</h2>
+                    <div class="breadcrumb__option">
+                        <a href="/" style="color: #e1e1e1;">Trang chủ</a>
+                        <span style="color: #fff; font-weight:bold;">Yêu thích</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="shoping-cart spad">
+    <div class="container-fluid" style="padding: 0 5%;">
+        <div class="row">
+            <div class="col-lg-12">
+                @if (Model != null && Model.Any())
+                {
+                    <div class="shoping__cart__table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="shoping__product">Sản phẩm</th>
+                                    <th>Giá</th>
+                                    <th>Hành động</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="shoping__cart__item">
+                                            <div style="display: flex; align-items: center;">
+                                                <div style="width: 100px; height: 100px; border: 1px solid #eee; padding: 5px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #fff; flex-shrink: 0;">
+                                                    <img src="@item.ImageUrl" alt="@item.Name" style="max-height: 100%; max-width: 100%;">
+                                                </div>
+                                                <h5 style="margin-left: 20px; font-weight: 600; font-size: 16px;">
+                                                    <a asp-controller="Product" asp-action="Details" asp-route-id="@item.Id" style="color: #333; text-decoration: none; transition: 0.3s;">
+                                                        @item.Name
+                                                    </a>
+                                                </h5>
+                                            </div>
+                                        </td>
+
+                                        <td class="shoping__cart__price">
+                                            @string.Format("{0:N0} đ", item.Price)
+                                        </td>
+
+                                        <td class="shoping__cart__btns">
+                                            <div style="display: flex; gap: 15px; justify-content: center; align-items: center;">
+                                                <a asp-controller="Order" asp-action="BuyNow" asp-route-id="@item.Id" class="primary-btn btn-buy-now">
+                                                    <i class="fa fa-bolt"></i> Mua ngay
+                                                </a>
+                                                <a asp-controller="Wishlist" asp-action="MoveToCart" asp-route-id="@item.Id" class="primary-btn btn-add-cart">
+                                                    <i class="fa fa-shopping-cart"></i> Thêm giỏ
+                                                </a>
+                                            </div>
+                                        </td>
+
+                                        <td class="shoping__cart__item__close">
+                                            <a asp-controller="Wishlist" asp-action="Remove" asp-route-id="@item.Id" title="Xóa" style="color: #999; font-size: 20px;">
+                                                <span class="icon_close"></span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-lg-12 text-center" style="padding: 50px 0;">
+                        <img src="https://cdni.iconscout.com/illustration/premium/thumb/empty-cart-2130356-1800917.png" alt="Empty Wishlist" style="width: 200px; opacity: 0.8;">
+                        <h4 style="margin-top: 20px; color: #555;">Danh sách yêu thích trống</h4>
+                        <a href="/" class="primary-btn" style="background: var(--primary-color, #007bff); border: none; margin-top: 15px;">TIẾP TỤC MUA SẮM</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* 🔥 THAY ĐỔI 2: Chia lại tỷ lệ cột để ô Giá rộng hơn */
+    .shoping__cart__table table tbody tr td.shoping__cart__item {
+        width: 40%; /* Cột tên SP chiếm 40% */
+    }
+
+    .shoping__cart__table table tbody tr td.shoping__cart__price {
+        width: 20%; /* Cột Giá mở rộng lên 20% */
+        color: #dd2222;
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .shoping__cart__table table tbody tr td.shoping__cart__btns {
+        width: 35%; /* Cột Nút bấm chiếm 35% */
+    }
+
+    .shoping__cart__table table tbody tr td.shoping__cart__item__close {
+        width: 5%; /* Nút xóa nhỏ gọn */
+    }
+
+    /* Giữ nguyên các style đẹp cũ */
+    .shoping__cart__table table thead th {
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f1f1f1;
+        color: #555;
+        font-size: 14px;
+        text-transform: uppercase;
+        text-align: center;
+    }
+        /* Căn trái riêng cho tiêu đề Sản phẩm */
+        .shoping__cart__table table thead th.shoping__product {
+            text-align: left;
+            padding-left: 20px;
+        }
+
+    .shoping__cart__table table tbody tr td {
+        padding: 25px 0;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f1f1;
+        text-align: center;
+    }
+        /* Căn trái riêng cho nội dung Sản phẩm */
+        .shoping__cart__table table tbody tr td.shoping__cart__item {
+            text-align: left;
+            padding-left: 20px;
+        }
+
+    /* Style nút bấm */
+    .btn-buy-now, .btn-add-cart {
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        font-size: 14px;
+        border-radius: 6px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: 0.3s;
+    }
+
+    .btn-buy-now {
+        background: #dd2222;
+    }
+
+        .btn-buy-now:hover {
+            background: #c01b1b;
+            transform: translateY(-2px);
+            color: #fff;
+        }
+
+    .btn-add-cart {
+        background: var(--primary-color, #007bff);
+    }
+
+        .btn-add-cart:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            color: #fff;
+        }
+
+    .shoping__cart__item h5 a:hover {
+        color: var(--primary-color, #007bff) !important;
+    }
+
+    .shoping__cart__item__close a:hover {
+        color: #dd2222 !important;
+    }
+</style>

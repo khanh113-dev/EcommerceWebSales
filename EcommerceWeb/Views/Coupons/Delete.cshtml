@@ -1,0 +1,67 @@
+﻿@model EcommerceWeb.Models.Coupon
+
+@{
+    ViewData["Title"] = "Xóa mã giảm giá";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow mb-4 border-left-danger">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-danger">Xóa mã giảm giá</h6>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-danger" role="alert">
+            <i class="fa fa-exclamation-triangle"></i>
+            <strong>Cảnh báo:</strong> Bạn có chắc chắn muốn xóa mã này không? <br />
+            Hành động này không thể hoàn tác và có thể ảnh hưởng đến lịch sử đơn hàng nếu mã đã từng được sử dụng!
+        </div>
+
+        <dl class="row" style="font-size: 15px;">
+            <dt class="col-sm-3">Mã Code:</dt>
+            <dd class="col-sm-9 font-weight-bold text-primary">@Model.Code</dd>
+
+            <dt class="col-sm-3">Giá trị giảm:</dt>
+            <dd class="col-sm-9 font-weight-bold text-danger">
+                @if (Model.DiscountType == "Percent")
+                {
+                    <span>@Model.DiscountValue %</span>
+                }
+                else
+                {
+                    <span>@string.Format("{0:N0}", Model.DiscountValue) đ</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Số lượng còn lại:</dt>
+            <dd class="col-sm-9">@Model.Quantity</dd>
+
+            <dt class="col-sm-3">Giới hạn mỗi người:</dt>
+            <dd class="col-sm-9">@Model.UsageLimitPerUser lần</dd>
+
+            <dt class="col-sm-3">Hạn sử dụng:</dt>
+            <dd class="col-sm-9">@Model.ExpiryDate.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Trạng thái:</dt>
+            <dd class="col-sm-9">
+                @if (Model.IsActive)
+                {
+                    <span class="badge badge-success">Đang hoạt động</span>
+                }
+                else
+                {
+                    <span class="badge badge-secondary">Đã khóa</span>
+                }
+            </dd>
+        </dl>
+
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger shadow-sm font-weight-bold">
+                <i class="fa fa-trash"></i> XÁC NHẬN XÓA
+            </button>
+            <a asp-action="Index" class="btn btn-secondary shadow-sm ml-2">
+                <i class="fa fa-times"></i> Hủy bỏ
+            </a>
+        </form>
+    </div>
+</div>

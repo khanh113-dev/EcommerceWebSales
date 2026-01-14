@@ -1,0 +1,267 @@
+﻿@model List<EcommerceWeb.Models.CartItem>
+
+<section class="breadcrumb-section set-bg" data-setbg="/img/tech-banner.jpg" style="background-image: url('/img/tech-banner.jpg'); height: 200px; display: flex; align-items: center;">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="breadcrumb__text">
+                    <h2 style="color: #ffffff; font-weight: 700; font-size: 46px;">Giỏ hàng của bạn</h2>
+                    <div class="breadcrumb__option">
+                        <a asp-controller="Home" asp-action="Index" style="color: #ffffff;">Trang chủ</a>
+                        <span style="color: #ffffff; font-weight: 600;">Giỏ hàng</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="shoping-cart spad" style="padding-top: 50px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="shoping__cart__table table-responsive">
+                    <table class="table" style="width: 100%; border: none;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid #ebebeb;">
+                                <th class="shoping__product" style="color: #1c1c1c; font-weight: 700; font-size: 18px; text-align: left; padding-bottom: 20px;">Sản phẩm</th>
+                                <th style="color: #1c1c1c; font-weight: 700; font-size: 18px; padding-bottom: 20px;">Giá</th>
+                                <th style="color: #1c1c1c; font-weight: 700; font-size: 18px; padding-bottom: 20px;">Số lượng</th>
+                                <th style="color: #1c1c1c; font-weight: 700; font-size: 18px; padding-bottom: 20px;">Tổng cộng</th>
+                                <th style="padding-bottom: 20px;"></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr data-product-id="@item.Product.Id" style="border-bottom: 1px solid #f2f2f2;">
+                                        <td class="shoping__cart__item" style="padding: 30px 0; text-align: left;">
+                                            <div style="display: flex; align-items: center;">
+                                                <img src="@item.Product.ImageUrl" alt="@item.Product.Name"
+                                                     style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px; border: 1px solid #f0f0f0;" />
+                                                <h5 style="color: #1c1c1c; font-weight: 600; margin-left: 20px; font-size: 16px; margin-bottom: 0;">
+                                                    @item.Product.Name
+                                                </h5>
+                                            </div>
+                                        </td>
+
+                                        <td class="shoping__cart__price" style="color: #1c1c1c; font-weight: 600; font-size: 16px; vertical-align: middle;">
+                                            @string.Format("{0:N0}", item.Product.Price) đ
+                                        </td>
+
+                                        <td class="shoping__cart__quantity" style="vertical-align: middle;">
+                                            <div class="quantity">
+                                                <!-- ✅ SỬA: dùng button + input number để nhập tay -->
+                                                <div class="pro-qty" style="width: 140px; height: 40px; background: #f5f5f5; border-radius: 2px; margin: 0 auto; display:flex; align-items:center; justify-content:center;">
+                                                    <button type="button" class="dec qtybtn" aria-label="Giảm">-</button>
+
+                                                    <input type="number"
+                                                           value="@item.Quantity"
+                                                           class="cart-qty-input"
+                                                           min="1"
+                                                           step="1"
+                                                           style="color: #1c1c1c; font-weight: 600; background: transparent; width: 60px; text-align: center; border: none; outline: none;" />
+
+                                                    <button type="button" class="inc qtybtn" aria-label="Tăng">+</button>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td class="shoping__cart__total" style="color: #dd2222; font-weight: 700; font-size: 18px; vertical-align: middle; white-space: nowrap;">
+                                            @string.Format("{0:N0}", item.Product.Price * item.Quantity) đ
+                                        </td>
+
+                                        <td class="shoping__cart__item__close" style="vertical-align: middle;">
+                                            <a asp-controller="Order" asp-action="Remove" asp-route-id="@item.Product.Id">
+                                                <span class="icon_close" style="color: #b2b2b2; font-size: 20px;"></span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="shoping__checkout" style="background: #ffffff; padding: 25px 30px; border-top: 2px solid #f5f5f5; margin-top: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+
+                <div>
+                    <a asp-controller="Home" asp-action="Index" class="primary-btn" style="background: #f5f5f5; color: #333; border: 1px solid #ddd; font-weight: 700; padding: 12px 25px;">
+                        <i class="fa fa-arrow-left" style="margin-right: 5px;"></i> TIẾP TỤC MUA SẮM
+                    </a>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 30px;">
+                    <div style="text-align: right;">
+                        <span style="display: block; font-size: 13px; color: #888; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.5px;">Tổng thanh toán:</span>
+                        <span id="cart-total" style="color: #dd2222; font-size: 24px; font-weight: 800;">
+                            @string.Format("{0:N0}", Model?.Sum(i => i.Product.Price * i.Quantity) ?? 0) đ
+                        </span>
+                    </div>
+
+                    <a asp-controller="Order" asp-action="Checkout" class="primary-btn" style="background: #007bff; padding: 15px 40px; box-shadow: 0 4px 10px rgba(0,123,255,0.3); color: white;">
+                        THANH TOÁN NGAY <i class="fa fa-arrow-right" style="margin-left: 5px;"></i>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<style>
+    .shoping-cart {
+        font-family: 'Roboto', sans-serif;
+        color: #1c1c1c;
+    }
+
+    /* ✅ SỬA: style chuẩn cho button +/- và trạng thái disable */
+    .pro-qty .qtybtn {
+        border: none;
+        background: transparent;
+        width: 30px;
+        height: 40px;
+        line-height: 40px;
+        cursor: pointer;
+        user-select: none;
+        font-size: 18px;
+        color: #6f6f6f;
+        transition: 0.2s;
+    }
+
+        .pro-qty .qtybtn:hover {
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        .pro-qty .qtybtn:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+            color: #6f6f6f;
+        }
+
+    /* Ẩn nút tăng giảm mặc định của input number */
+    .cart-qty-input::-webkit-outer-spin-button,
+    .cart-qty-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .cart-qty-input {
+        -moz-appearance: textfield;
+    }
+
+    .primary-btn {
+        font-weight: 700;
+        letter-spacing: 1px;
+        border-radius: 4px;
+        transition: all 0.3s;
+        border: none;
+    }
+
+        .primary-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+</style>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            function formatCurrency(number) {
+                return new Intl.NumberFormat('vi-VN').format(number) + ' đ';
+            }
+
+            // ✅ qty=1 thì disable nút trừ
+            function setMinusState($row) {
+                var $input = $row.find('.cart-qty-input');
+                var qty = parseInt($input.val() || "1", 10);
+                if (isNaN(qty) || qty < 1) qty = 1;
+
+                $row.find('.dec.qtybtn').prop('disabled', qty <= 1);
+            }
+
+            function updateCartItem($input) {
+                var $row = $input.closest('tr');
+                var productId = $row.data('product-id');
+
+                var quantity = parseInt($input.val() || "1", 10);
+                if (isNaN(quantity) || quantity < 1) quantity = 1;
+                $input.val(quantity);
+
+                $.ajax({
+                    url: '/Order/UpdateQuantityAjax',
+                    type: 'POST',
+                    data: { id: productId, quantity: quantity },
+                    success: function (response) {
+                        $row.find('.shoping__cart__total').text(formatCurrency(response.itemTotal));
+                        $('#cart-total').text(formatCurrency(response.cartTotal));
+                        setMinusState($row);
+                    },
+                    error: function () {
+                        alert('Lỗi cập nhật giỏ hàng!');
+                    }
+                });
+            }
+
+            // ✅ Click +/- (delegation để không mất event)
+            $(document).on('click', '.qtybtn', function () {
+                var $btn = $(this);
+                var $row = $btn.closest('tr');
+                var $input = $row.find('.cart-qty-input');
+
+                var oldValue = parseInt($input.val() || "1", 10);
+                if (isNaN(oldValue) || oldValue < 1) oldValue = 1;
+
+                var newVal = oldValue;
+
+                if ($btn.hasClass('inc')) {
+                    newVal = oldValue + 1;
+                } else {
+                    newVal = Math.max(1, oldValue - 1);
+                }
+
+                $input.val(newVal);
+                updateCartItem($input);
+            });
+
+            // ✅ Nhập tay: debounce update
+            var typingTimer;
+            $(document).on('input', '.cart-qty-input', function () {
+                var $input = $(this);
+                var $row = $input.closest('tr');
+
+                var v = parseInt($input.val() || "1", 10);
+                if (isNaN(v) || v < 1) v = 1;
+                $input.val(v);
+
+                setMinusState($row);
+
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(function () {
+                    updateCartItem($input);
+                }, 400);
+            });
+
+            // ✅ blur thì update ngay
+            $(document).on('blur', '.cart-qty-input', function () {
+                updateCartItem($(this));
+            });
+
+            // ✅ chạy lần đầu cho mọi dòng
+            $('tr[data-product-id]').each(function () {
+                setMinusState($(this));
+            });
+
+        });
+    </script>
+}

@@ -1,0 +1,216 @@
+﻿@model EcommerceWeb.ViewModels.VerifyOtpViewModel
+
+@{
+    ViewData["Title"] = "Xác thực OTP";
+    Layout = null; /* QUAN TRỌNG: Dòng này giúp xóa thanh tìm kiếm và header */
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/font-awesome.min.css" />
+
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* 1. Căn giữa màn hình */
+        .otp-wrapper {
+            min-height: 100vh; /* Full màn hình */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* 2. Thiết kế thẻ Card */
+        .otp-card {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            text-align: center;
+            border-top: 5px solid #3b82f6; /* Màu xanh giống Login */
+        }
+
+        .otp-icon {
+            font-size: 50px;
+            color: #3b82f6;
+            margin-bottom: 20px;
+        }
+
+        .otp-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .otp-desc {
+            color: #6c757d;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* 3. Tùy chỉnh ô nhập OTP */
+        .otp-input {
+            text-align: center;
+            font-size: 24px;
+            letter-spacing: 8px;
+            font-weight: bold;
+            height: 55px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+            .otp-input:focus {
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.15);
+            }
+
+        /* Nút bấm */
+        .btn-confirm {
+            width: 100%;
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            text-transform: uppercase;
+            margin-top: 20px;
+            transition: all 0.3s;
+            background-color: #0f172a; /* Màu tối giống Login */
+            border: none;
+            color: white;
+        }
+
+            .btn-confirm:hover {
+                background-color: #3b82f6;
+            }
+
+        .resend-link {
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+            .resend-link a {
+                text-decoration: none;
+                font-weight: 600;
+                color: #3b82f6;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="otp-wrapper">
+        <div class="otp-card">
+            <div class="otp-icon">
+                <i class="fa fa-shield"></i>
+            </div>
+
+            <h3 class="otp-title">Xác thực 2 bước</h3>
+            <p class="otp-desc">Chúng tôi đã gửi mã OTP gồm 6 chữ số đến email của bạn.<br>Vui lòng nhập mã để tiếp tục.</p>
+
+            <form id="otpForm">
+                @Html.AntiForgeryToken()
+
+                <div class="form-group mb-3">
+                    <input asp-for="OtpInput" class="form-control otp-input" placeholder="000000" maxlength="6" autocomplete="off" />
+                    <span id="error-msg" class="text-danger mt-2 d-block small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-confirm" id="btnSubmit">
+                    Xác nhận
+                </button>
+            </form>
+
+            <div class="resend-link">
+                Bạn không nhận được mã?
+                <a asp-action="ForgotPassword">Gửi lại</a>
+            </div>
+
+            <div class="mt-3">
+                <a asp-controller="Account" asp-action="Login" style="font-size: 13px; color: #666; text-decoration: none;">
+                    <i class="fa fa-arrow-left"></i> Quay lại Đăng nhập
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/js/jquery-3.3.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Xử lý sự kiện Submit Form bằng AJAX
+            $('#otpForm').on('submit', function(e) {
+                e.preventDefault(); // Ngăn form load lại trang
+
+                var $btn = $('#btnSubmit');
+                var $error = $('#error-msg');
+                var otpVal = $('.otp-input').val();
+
+                // Reset lỗi cũ
+                $error.text('');
+
+                // Kiểm tra sơ bộ
+                if (!otpVal || otpVal.length < 6) {
+                    $error.text('Vui lòng nhập đủ 6 chữ số OTP.');
+                    return;
+                }
+
+                // Hiệu ứng loading trên nút
+                var originalText = $btn.html();
+                $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Đang xử lý...');
+
+                $.ajax({
+                    url: '/Account/VerifyOtp', // Đường dẫn tới Controller của bạn
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function(response) {
+                        // Giả sử Controller trả về JSON { success: true }
+                        if (response.success) {
+                            // === THÀNH CÔNG: Hiện thông báo đẹp ===
+                            Swal.fire({
+                                title: 'Thành công!',
+                                text: 'Mã OTP chính xác. Đang chuyển hướng...',
+                                icon: 'success',
+                                timer: 2000, // Đợi 2 giây
+                                showConfirmButton: false
+                            }).then(() => {
+                                // Chuyển sang trang đặt lại mật khẩu hoặc trang chủ
+                                // Lưu ý: response.redirectUrl là đường dẫn do server trả về (nếu có)
+                                window.location.href = response.redirectUrl || '/Account/ResetPassword';
+                            });
+                        } else {
+                            // === LỖI: Hiện thông báo lỗi từ Server ===
+                            $btn.prop('disabled', false).html(originalText);
+                            $error.text(response.message || 'Mã OTP không đúng hoặc đã hết hạn.');
+
+                            // Rung lắc ô input để báo hiệu lỗi
+                            $('.otp-input').addClass('is-invalid');
+                            setTimeout(() => $('.otp-input').removeClass('is-invalid'), 500);
+                        }
+                    },
+                    error: function() {
+                        $btn.prop('disabled', false).html(originalText);
+                        Swal.fire({
+                            title: 'Lỗi!',
+                            text: 'Có lỗi hệ thống xảy ra. Vui lòng thử lại.',
+                            icon: 'error'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

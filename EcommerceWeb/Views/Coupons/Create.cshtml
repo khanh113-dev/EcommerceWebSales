@@ -1,0 +1,120 @@
+﻿@model EcommerceWeb.Models.Coupon
+
+@{
+    ViewData["Title"] = "Tạo mã giảm giá";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Thêm mã giảm giá mới</h6>
+    </div>
+    <div class="card-body">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">Mã Code (Ví dụ: SALE50)</label>
+                        <input asp-for="Code" class="form-control" placeholder="Nhập mã..." style="text-transform: uppercase;" />
+                        <span asp-validation-for="Code" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">Hạn sử dụng</label>
+                        <input asp-for="ExpiryDate" class="form-control" type="datetime-local" />
+                        <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">Loại giảm giá</label>
+                        <div class="mt-2">
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input type="radio" id="typeAmount" name="DiscountType" value="Amount" class="custom-control-input" checked onchange="toggleType()">
+                                <label class="custom-control-label" for="typeAmount">Số tiền (VNĐ)</label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input type="radio" id="typePercent" name="DiscountType" value="Percent" class="custom-control-input" onchange="toggleType()">
+                                <label class="custom-control-label" for="typePercent">Phần trăm (%)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold" id="lblDiscountValue">Số tiền giảm (VNĐ)</label>
+                        <input asp-for="DiscountValue" id="inputDiscountValue" class="form-control" type="number" min="0" placeholder="Nhập số tiền..." />
+                        <span asp-validation-for="DiscountValue" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">Tổng số lượng mã</label>
+                        <input asp-for="Quantity" class="form-control" type="number" min="1" placeholder="VD: 100" />
+                        <span asp-validation-for="Quantity" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">Giới hạn mỗi tài khoản</label>
+                        <input asp-for="UsageLimitPerUser" class="form-control" type="number" min="1" value="1" />
+                        <small class="text-muted">Nhập 1 để mỗi người chỉ được dùng 1 lần.</small>
+                        <span asp-validation-for="UsageLimitPerUser" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsActive" checked /> @Html.DisplayNameFor(model => model.IsActive) (Kích hoạt ngay)
+                </label>
+            </div>
+
+            <div class="form-group mt-3">
+                <button type="submit" class="btn btn-success shadow-sm">
+                    <i class="fa fa-save"></i> Tạo mới
+                </button>
+                <a asp-action="Index" class="btn btn-secondary shadow-sm ml-2">
+                    <i class="fa fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Script nhỏ để đổi nhãn và placeholder khi chọn loại giảm giá
+        function toggleType() {
+            var isPercent = document.getElementById("typePercent").checked;
+            var label = document.getElementById("lblDiscountValue");
+            var input = document.getElementById("inputDiscountValue");
+
+            if (isPercent) {
+                label.innerText = "Phần trăm giảm (%)";
+                input.placeholder = "Nhập số % (VD: 10, 20...)";
+                input.max = 100; // Giới hạn max 100%
+            } else {
+                label.innerText = "Số tiền giảm (VNĐ)";
+                input.placeholder = "Nhập số tiền (VD: 50000...)";
+                input.removeAttribute("max");
+            }
+        }
+    </script>
+}

@@ -1,0 +1,112 @@
+﻿@model IEnumerable<EcommerceWeb.Models.Order>
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">Danh sách đơn hàng</h6>
+
+        <form method="get" class="form-inline">
+            <select name="status" class="form-control form-control-sm mr-2" onchange="this.form.submit()">
+                <option value="All">-- Tất cả trạng thái --</option>
+                <option value="Pending" selected="@(ViewBag.CurrentStatus == "Pending")">Chờ xử lý</option>
+                <option value="Shipped" selected="@(ViewBag.CurrentStatus == "Shipped")">Đang giao hàng</option>
+                <option value="Completed" selected="@(ViewBag.CurrentStatus == "Completed")">Hoàn thành</option>
+                <option value="Cancelled" selected="@(ViewBag.CurrentStatus == "Cancelled")">Đã hủy</option>
+                <option value="ReturnRequested" selected="@(ViewBag.CurrentStatus == "ReturnRequested")">⚠️ Yêu cầu hoàn trả</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                <thead style="background: #f8f9fc;">
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>Ngày đặt</th>
+                        <th>Tổng tiền</th>
+                        <th>Thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="font-weight-bold text-primary">#@item.Id</td>
+                            <td>
+                                <strong>@item.FullName</strong><br />
+                                <small>@item.Phone</small>
+                            </td>
+                            <td>@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="font-weight-bold text-danger">@string.Format("{0:N0}", item.Total) đ</td>
+                            <td>
+                                @if (item.PaymentMethod == "COD")
+                                {
+                                    <span class="badge badge-secondary">COD</span>
+                                }
+                                else
+                                {
+
+                                    <span class="badge badge-primary">VNPAY/CK</span>
+                                }
+                            </td>
+                            <td>                               
+                                @if (item.Status == "Pending")
+                                {
+                                    <span class="badge badge-warning text-white">⏳ Chờ xử lý</span>
+                                }
+                                else if (item.Status == "Paid")
+                                {
+
+                                    <span class="badge badge-info">💰 Đã thanh toán</span>
+                                }
+                                else if (item.Status == "Shipped")
+                                {
+
+                                    <span class="badge badge-primary">🚚 Đang giao</span>
+                                }
+                                else if (item.Status == "Completed")
+                                {
+
+                                    <span class="badge badge-success">✅ Hoàn thành</span>
+                                }
+                                else if (item.Status == "Cancelled" || item.Status == "CancelledByCustomer")
+                                {
+
+                                    <span class="badge badge-secondary">❌ Đã hủy</span>
+                                }
+                                else if (item.Status == "ReturnRequested")
+                                {
+
+                                    <span class="badge badge-danger">⚠️ Khách trả hàng</span>
+                                }
+                                else if (item.Status == "Returned")
+                                {
+
+                                    <span class="badge badge-dark">↩️ Đã hoàn tiền</span>
+                                }
+                                else
+                                {
+
+                                    <span class="badge badge-light border">@item.Status</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info shadow-sm">
+                                    <i class="fa fa-eye"></i> Chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,48 @@
+﻿@model IEnumerable<EcommerceWeb.Models.Category>
+
+@{
+    ViewData["Title"] = "Quản lý Danh mục";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">Danh mục sản phẩm</h6>
+        <a asp-action="Create" class="btn btn-success btn-sm shadow-sm">
+            <i class="fa fa-plus-circle"></i> Thêm danh mục
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                <thead style="background-color: #f8f9fc;">
+                    <tr>
+                        <th style="width: 50px;">ID</th>
+                        <th>Tên Danh mục</th>
+                        <th class="text-center" style="min-width: 200px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="align-middle">@item.Id</td>
+                            <td class="align-middle font-weight-bold">@item.Name</td>
+                            <td class="text-center align-middle" style="white-space: nowrap;">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm mr-1" style="color:white">
+                                    <i class="fa fa-pencil"></i> Sửa
+                                </a>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm mr-1">
+                                    <i class="fa fa-eye"></i> Xem
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">
+                                    <i class="fa fa-trash"></i> Xóa
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

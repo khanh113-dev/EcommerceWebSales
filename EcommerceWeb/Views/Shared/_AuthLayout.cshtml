@@ -1,0 +1,317 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DKT Shop Premium</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/font-awesome.min.css" />
+    <link rel="stylesheet" href="~/css/elegant-icons.css" />
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <style>
+        /* === COPY LẠI CÁC BIẾN MÀU SẮC TỪ LAYOUT CHÍNH === */
+        :root {
+            --primary-color: #0f172a;
+            --accent-color: #3b82f6;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+        }
+
+        /* [ĐÃ SỬA] Áp dụng Font chuẩn, gọn gàng giống trang Home */
+        body {
+            font-family: 'Be Vietnam Pro', 'Segoe UI', Helvetica, Arial, sans-serif !important;
+            font-size: 15px;
+            color: #333;
+            line-height: 1.6;
+            font-weight: 400;
+            background-color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- CSS CHO HEADER TỐI GIẢN (AUTH HEADER) --- */
+        .auth-header {
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 20px 0;
+            margin-bottom: 40px;
+        }
+
+        .auth-header-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .auth-logo img {
+            max-height: 50px;
+        }
+
+        .auth-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-left: 20px;
+            padding-left: 20px;
+            border-left: 1px solid #e2e8f0;
+        }
+
+        /* [ĐÃ SỬA] CSS XỬ LÝ CĂN CHỈNH FORM LOGIN & REMEMBER ME */
+        /* Đoạn này sẽ tác động vào nội dung RenderBody để căn thẳng hàng */
+        /* [SỬA LẠI] Căn chỉnh checkbox thẳng hàng với Input */
+        .form-check {
+            /* Nếu ô input ở trên dùng col-md-12 hoặc full width, checkbox cần padding/margin để không bị thò ra */
+            padding-left: 0;
+            margin-left: 0;
+            /* Quan trọng: Thêm Flexbox để icon và chữ thẳng hàng nhau */
+            display: flex;
+            align-items: center;
+            margin-top: 15px; /* Cách ô mật khẩu ra một chút cho thoáng */
+        }
+
+            /* Chỉnh riêng cái ô vuông checkbox */
+            .form-check input[type="checkbox"] {
+                /* Reset margin mặc định của browser */
+                margin: 0 10px 0 2px !important;
+                /* 10px là khoảng cách giữa ô vuông và chữ 'Remember Me' */
+                /* 2px margin-left để nó thụt vào một xíu cho thẳng mép với đường viền Input ở trên */
+
+                width: 18px;
+                height: 18px;
+                cursor: pointer;
+                position: relative; /* Bỏ position absolute nếu đang bị lỗi bay lung tung */
+            }
+
+            .form-check label {
+                margin-bottom: 0; /* Xóa margin thừa của label */
+                cursor: pointer;
+                font-weight: 400;
+                color: var(--text-main);
+                user-select: none; /* Giúp bấm liên tục không bị bôi đen text */
+            }
+
+        /* Đảm bảo ô input nhập liệu cũng dùng font chuẩn */
+        input.form-control {
+            font-family: 'Be Vietnam Pro', sans-serif !important;
+        }
+
+        /* --- CSS CHO FOOTER --- */
+        .dkt-footer {
+            background-color: #0f172b;
+            color: #b7c0ce;
+            padding-top: 60px;
+            font-family: 'Segoe UI', sans-serif;
+            margin-top: auto;
+        }
+
+        .footer-widget h6 {
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 17px;
+            margin-top: -5px;
+            margin-bottom: 25px;
+            position: relative;
+            padding-bottom: 15px;
+            text-align: center;
+        }
+
+            .footer-widget h6::after {
+                content: '';
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                bottom: 0;
+                height: 3px;
+                width: 50px;
+                background-color: #3b82f6;
+                border-radius: 2px;
+            }
+
+        .footer-logo-box {
+            background: #fff;
+            display: inline-block;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+            .footer-logo-box img {
+                max-height: 40px;
+                width: auto;
+            }
+
+        .contact-list li {
+            list-style: none;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .contact-list i {
+            color: #3b82f6;
+            margin-right: 12px;
+            font-size: 18px;
+            margin-top: 3px;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+
+            .footer-links li {
+                margin-bottom: 12px;
+            }
+
+            .footer-links a {
+                color: #b7c0ce;
+                text-decoration: none;
+                transition: all 0.3s;
+                font-size: 15px;
+                font-weight: 500;
+            }
+
+                .footer-links a:hover {
+                    color: #3b82f6;
+                    padding-left: 8px;
+                }
+
+        .social-links {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+            .social-links a {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 45px;
+                width: 45px;
+                background: rgba(255, 255, 255, 0.1);
+                color: #ffffff;
+                border-radius: 50%;
+                transition: all 0.3s;
+                font-size: 18px;
+                text-decoration: none;
+            }
+
+                .social-links a:hover {
+                    background: #3b82f6;
+                    transform: translateY(-5px);
+                    box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+                }
+
+        .footer-copyright {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 25px 0;
+            margin-top: 50px;
+            text-align: center;
+            font-size: 14px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="auth-header">
+        <div class="container">
+            <div class="auth-header-container">
+                <div style="display: flex; align-items: center;">
+                    <a asp-controller="Home" asp-action="Index" class="auth-logo">
+                        <img src="~/img/logo1.png" alt="DKT SHOP">
+                    </a>
+                    <span class="auth-title">@ViewData["Title"]</span>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="dkt-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                    <div class="footer-about">
+                        <div class="footer-logo-box">
+                            <a asp-controller="Home" asp-action="Index">
+                                <img src="~/img/logo1.png" alt="DKT Shop">
+                            </a>
+                        </div>
+                        <ul class="contact-list" style="padding-left: 0;">
+                            <li><i class="fa fa-map-marker"></i> 27/60 Điện Biên Phủ, Bình Thạnh, TP.HCM</li>
+                            <li><i class="fa fa-phone"></i> 0987.654.321</li>
+                            <li><i class="fa fa-envelope"></i> support@dktshop.com</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                    <div class="footer-widget">
+                        <h6>LIÊN KẾT NHANH</h6>
+                        <ul class="footer-links">
+                            <li><a href="#">Về DKT Shop</a></li>
+                            <li><a href="#">Chính sách bảo hành</a></li>
+                            <li><a href="#">Chính sách đổi trả</a></li>
+                            <li><a href="#">Điều khoản dịch vụ</a></li>
+                            <li><a href="#">Hướng dẫn mua hàng</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-12 col-sm-12">
+                    <div class="footer-widget">
+                        <h6>KẾT NỐI VỚI CHÚNG TÔI</h6>
+                        <div class="social-links">
+                            <a href="#"><i class="fa fa-facebook"></i></a>
+                            <a href="#"><i class="fa fa-youtube-play"></i></a>
+                            <a href="#"><i class="fa fa-instagram"></i></a>
+                            <a href="#">
+                                <svg class="tiktok-icon" viewBox="0 0 448 512" style="width:18px; height:18px; fill:white;"><path d="M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z" /></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-copyright">
+                <div class="container">
+                    <p class="mb-0">© 2026 DKT Shop Premium. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/js/jquery-3.3.1.min.js"></script>
+    <script src="~/js/bootstrap.min.js"></script>
+    <script src="~/js/jquery.nice-select.min.js"></script>
+    <script src="~/js/main.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

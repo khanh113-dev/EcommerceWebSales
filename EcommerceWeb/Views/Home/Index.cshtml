@@ -1,0 +1,442 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+    var latest = ViewBag.Latest as List<EcommerceWeb.Models.Product>;
+    var cheapest = ViewBag.Cheapest as List<EcommerceWeb.Models.Product>;
+}
+
+<style>
+    /* --- 1. NHÚNG FONT (Giữ nguyên font đẹp) --- */
+    @@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Montserrat:wght@400;600;700;800&display=swap');
+    /* --- 2. CÀI ĐẶT CHUNG --- */
+    body {
+        font-family: 'Be Vietnam Pro', sans-serif;
+        font-size: 15px;
+        color: #333;
+        line-height: 1.6;
+    }
+
+    h1, h2, h3, h4, h5, h6,
+    .custom-title,
+    .section-title-menu,
+    .categories__item h5 {
+        font-family: 'Montserrat', sans-serif !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.5px;
+    }
+
+    /* --- A. MENU BÊN TRÁI (THEME XANH) --- */
+    .sidebar__categories {
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        border: 1px solid #eaeaea;
+        margin-bottom: 30px;
+    }
+
+        /* Header Menu */
+        .sidebar__categories .section-title-menu {
+            background: #1c1c1c; /* Nền đen sang trọng */
+            color: #ffffff;
+            padding: 15px 15px;
+            font-size: 15px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+    #arrow-icon {
+        color: #fff;
+        font-size: 14px;
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar__categories .section-title-menu .menu-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap; /* Chống rớt dòng */
+    }
+
+        .sidebar__categories .section-title-menu .menu-left i {
+            color: #fff;
+        }
+
+    /* List item */
+    .sidebar__categories ul {
+        list-style: none;
+        padding: 5px 0;
+        margin: 0;
+    }
+
+        .sidebar__categories ul li a {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            color: #444;
+            text-decoration: none;
+            border-bottom: 1px solid #f5f5f5;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+            .sidebar__categories ul li a i {
+                margin-right: 15px;
+                width: 20px;
+                text-align: center;
+                color: #888;
+                font-size: 18px;
+            }
+
+            /* Hover Menu: MÀU XANH BIỂN */
+            .sidebar__categories ul li a:hover {
+                background-color: #f0f8ff;
+                color: #007bff; /* Xanh biển */
+                padding-left: 25px;
+                font-weight: 600;
+            }
+
+                .sidebar__categories ul li a:hover i {
+                    color: #007bff; /* Icon xanh biển */
+                }
+
+    /* --- B. TIÊU ĐỀ SECTION (Gạch chân XANH) --- */
+    .custom-title {
+        font-size: 36px !important;
+        font-weight: 800 !important;
+        text-transform: uppercase;
+        color: #222 !important;
+        text-align: center !important;
+        display: block !important;
+        position: relative;
+        margin: 10px 0 50px 0 !important;
+        padding: 0 0 15px 0 !important;
+        background: transparent !important;
+        border: none !important;
+    }
+
+        .custom-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 5px;
+            background-color: #007bff; /* Gạch chân Xanh */
+            border-radius: 10px;
+        }
+
+        .custom-title::before {
+            display: none !important;
+        }
+
+    /* --- C. SẢN PHẨM (Tên Xanh - GIÁ ĐỎ) --- */
+    .featured__item__text h6 a {
+        color: #333;
+        font-weight: 600;
+        font-size: 16px;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 5px;
+        font-family: 'Be Vietnam Pro', sans-serif;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+        .featured__item__text h6 a:hover {
+            color: #007bff; /* Tên sản phẩm hover màu Xanh */
+        }
+
+    /* --- ĐÂY LÀ PHẦN QUAN TRỌNG: GIÁ MÀU ĐỎ --- */
+    .featured__item__text h5 {
+        color: #d70018 !important; /* GIÁ TIỀN MÀU ĐỎ RỰC */
+        font-weight: 800 !important;
+        font-size: 18px !important;
+        font-family: 'Montserrat', sans-serif !important;
+    }
+
+    .rotate-up {
+        transform: rotate(180deg);
+    }
+</style>
+
+<section class="hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3">
+                <div class="sidebar__categories">
+                    <div class="section-title-menu" id="category-toggle">
+                        <div class="menu-left">
+                            <i class="fa fa-bars"></i>
+                            <span>Danh mục linh kiện</span>
+                        </div>
+                        <i class="fa fa-chevron-down" id="arrow-icon"></i>
+                    </div>
+
+                    <ul id="category-list">
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-category="Mainboard"><i class="fa fa-window-maximize"></i> Mainboard</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-category="CPU"><i class="fa fa-microchip"></i> CPU</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-category="VGA"><i class="fa fa-desktop"></i> VGA</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-category="RAM"><i class="fa fa-columns"></i> RAM</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-category="PSU"><i class="fa fa-bolt"></i> PSU</a></li>
+                        <li><a asp-controller="Product" asp-action="Index" asp-route-category="PC lắp sẵn"><i class="fa fa-gamepad"></i> PC lắp sẵn</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div id="heroCarousel" class="carousel slide" data-ride="carousel" data-bs-ride="carousel" data-interval="3000" data-bs-interval="3000">
+                    <ol class="carousel-indicators">
+                        <li data-target="#heroCarousel" data-bs-target="#heroCarousel" data-slide-to="0" class="active"></li>
+                        <li data-target="#heroCarousel" data-bs-target="#heroCarousel" data-slide-to="1"></li>
+                    </ol>
+                    <div class="carousel-inner" style="border-radius: 8px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                        <div class="carousel-item active" data-interval="3000" data-bs-interval="3000">
+                            <img src="~/img/hero/sliderbanner1.png" class="d-block w-100" alt="Banner" style="height: 450px; object-fit: fill;">
+                        </div>
+                        <div class="carousel-item" data-interval="3000" data-bs-interval="3000">
+                            <img src="https://images.unsplash.com/photo-1593640408182-31c70c8268f5?q=80&w=1600" class="d-block w-100" alt="Banner 2" style="height: 450px; object-fit: cover;">
+                        </div>
+                    </div>
+                    <a class="carousel-control-prev" href="#heroCarousel" role="button" data-slide="prev" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></a>
+                    <a class="carousel-control-next" href="#heroCarousel" role="button" data-slide="next" data-bs-slide="next"><span class="carousel-control-next-icon"></span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="categories">
+    <div class="container">
+        <div class="row">
+            <div class="categories__slider owl-carousel">
+                <a href="@Url.Action("Index", "Product", new { category = "Mainboard" })" class="categories__item" style="background-image:url('@Url.Content("~/img/product/Mainboard/MainboardB760MAYWASUS.jpg")')"><h5>Mainboard</h5></a>
+                <a href="@Url.Action("Index", "Product", new { category = "CPU" })" class="categories__item" style="background-image:url('@Url.Content("~/img/product/CPU/CPUi79700K.jpg")')"><h5>CPU</h5></a>
+                <a href="@Url.Action("Index", "Product", new { category = "VGA" })" class="categories__item" style="background-image:url('@Url.Content("~/img/product/VGA/VGARTX4060Zotac.jpg")')"><h5>VGA</h5></a>
+                <a href="@Url.Action("Index", "Product", new { category = "RAM" })" class="categories__item" style="background-image:url('@Url.Content("~/img/product/RAM/RAM16GBD4Corsair.jpg")')"><h5>RAM</h5></a>
+                <a href="@Url.Action("Index", "Product", new { category = "PSU" })" class="categories__item" style="background-image:url('@Url.Content("~/img/product/PSU/PSU750WAIGO.jpg")')"><h5>Nguồn</h5></a>
+                <a href="@Url.Action("Index", "Product", new { category = "PC" })" class="categories__item" style="background-image:url('@Url.Content("~/img/product/BuildPC/BuildPCi714700F.jpg")')"><h5>PC Lắp sẵn</h5></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="featured spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <h2 class="custom-title">SẢN PHẨM NỔI BẬT</h2>
+            </div>
+            <div class="featured__controls">
+                <ul>
+                    <li class="active" data-filter="*">Tất cả</li>
+                    @if (ViewBag.Categories != null)
+                    {
+                        @foreach (var category in ViewBag.Categories)
+                        {
+                            <li data-filter=".cat-@category.Id">@category.Name</li>
+                        }
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="row featured__filter">
+        @if (ViewBag.Featured != null)
+        {
+            @foreach (var item in ViewBag.Featured)
+            {
+                var catId = item.Category != null ? item.Category.Id : 0;
+                <div class="col-lg-3 col-md-4 col-sm-6 mix cat-@catId">
+                    <div class="featured__item">
+                        <div class="featured__item__pic">
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.Id">
+                                <img src="@item.ImageUrl" alt="@item.Name" style="height: 240px; object-fit: contain; width: 100%; padding: 10px;">
+                            </a>
+                            <ul class="featured__item__pic__hover">
+                                <li><a href="javascript:void(0);" onclick="addWishlist(@item.Id)"><i class="fa fa-heart"></i></a></li>
+                                <li><a href="javascript:void(0);" onclick="addToCart(@item.Id)"><i class="fa fa-shopping-cart"></i></a></li>
+                            </ul>
+                        </div>
+                        <div class="featured__item__text">
+                            <h6><a asp-controller="Product" asp-action="Details" asp-route-id="@item.Id">@item.Name</a></h6>
+                            <h5>@string.Format("{0:N0} đ", item.Price)</h5>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+    </div>
+</section>
+
+<div class="banner">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 col-md-6 col-sm-6">
+                <div class="banner__pic"><img src="~/img/banner/bannertop1.jpg" alt="Banner 1" style="border-radius: 8px;" /></div>
+            </div>
+            <div class="col-lg-6 col-md-6 col-sm-6">
+                <div class="banner__pic"><img src="~/img/banner/bannertop2.jpg" alt="Banner 2" style="border-radius: 8px;" /></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="product-pair spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 col-md-12">
+                <h2 class="custom-title">Sản phẩm mới nhất</h2>
+                @await Html.PartialAsync("_ProductSlider", latest)
+            </div>
+            <div class="col-lg-6 col-md-12">
+                <h2 class="custom-title">Giá rẻ nhất từng loại</h2>
+                @await Html.PartialAsync("_ProductSlider", cheapest)
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="featured spad" style="padding-top: 50px; background-color: #f9f9f9; margin-top: 30px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <h2 class="custom-title">Tại sao chọn chúng tôi?</h2>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-4 col-md-4 col-sm-6">
+                <div class="blog__item">
+                    <div class="blog__item__pic" style="text-align: center; padding: 30px; background:#fff; border-radius:12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                        <i class="fa fa-truck" style="font-size: 50px; color: #007bff;"></i>
+                    </div>
+                    <div class="blog__item__text" style="text-align: center; padding-top: 20px;">
+                        <h5><a href="#">Miễn phí giao hàng</a></h5>
+                        <p>Cho đơn hàng linh kiện trên 2 triệu đồng.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-4 col-sm-6">
+                <div class="blog__item">
+                    <div class="blog__item__pic" style="text-align: center; padding: 30px; background:#fff; border-radius:12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                        <i class="fa fa-headphones" style="font-size: 50px; color: #007bff;"></i>
+                    </div>
+                    <div class="blog__item__text" style="text-align: center; padding-top: 20px;">
+                        <h5><a href="#">Hỗ trợ 24/7</a></h5>
+                        <p>Đội ngũ kỹ thuật hỗ trợ lắp đặt trọn đời.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-4 col-sm-6">
+                <div class="blog__item">
+                    <div class="blog__item__pic" style="text-align: center; padding: 30px; background:#fff; border-radius:12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                        <i class="fa fa-shield" style="font-size: 50px; color: #007bff;"></i>
+                    </div>
+                    <div class="blog__item__text" style="text-align: center; padding-top: 20px;">
+                        <h5><a href="#">Bảo hành uy tín</a></h5>
+                        <p>1 đổi 1 trong vòng 30 ngày nếu lỗi NSX.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var myCarousel = document.querySelector('#heroCarousel');
+            if (window.bootstrap && window.bootstrap.Carousel) {
+                new bootstrap.Carousel(myCarousel, { interval: 3000, ride: 'carousel' });
+            } else if (typeof $ !== 'undefined') {
+                $('#heroCarousel').carousel({ interval: 3000, ride: 'carousel' });
+            }
+
+            var toggleBtn = document.getElementById("category-toggle");
+            var listMenu = document.getElementById("category-list");
+            var arrowIcon = document.getElementById("arrow-icon");
+
+            if(toggleBtn && listMenu) {
+                toggleBtn.addEventListener("click", function() {
+                    if (typeof $ !== 'undefined') {
+                        $(listMenu).slideToggle(300);
+                    } else {
+                        listMenu.style.display = (listMenu.style.display === "none") ? "block" : "none";
+                    }
+                    arrowIcon.classList.toggle("rotate-up");
+                });
+            }
+        });
+
+        function addToCart(productId) {
+            $.ajax({
+                url: '/Order/AddToCartAjax',
+                type: 'GET',
+                data: { id: productId },
+                success: function (res) {
+                    if (res.success) {
+                        Swal.fire({
+                            toast: true, position: 'top-end', icon: 'success', title: res.message,
+                            showConfirmButton: false, timer: 1500, timerProgressBar: true
+                        });
+                        $(".js-cart-badge").text(res.cartCount);
+                    } else {
+                        Swal.fire('Thông báo', res.message, 'error');
+                    }
+                },
+                error: function (xhr) {
+                    if (xhr.status === 401) {
+                        Swal.fire({
+                            title: 'Thông báo', text: 'Vui lòng đăng nhập!', icon: 'warning',
+                            showCancelButton: true, confirmButtonText: 'Đăng nhập ngay'
+                        }).then((result) => { if (result.isConfirmed) window.location.href = '/Account/Login'; });
+                    }
+                }
+            });
+        }
+
+        function addWishlist(productId) {
+            $.ajax({
+                url: '/Wishlist/AddToWishlistAjax',
+                type: 'POST',
+                data: { id: productId },
+                success: function (res) {
+                    if (res.success) {
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'success',
+                            title: res.message,
+                            showConfirmButton: false,
+                            timer: 1500,
+                            background: '#e3f2fd',
+                            color: '#0d47a1'
+                        });
+                        if ($(".js-wishlist-badge").length) $(".js-wishlist-badge").text(res.count);
+                    } else {
+                        Swal.fire('Thông báo', res.message, 'info');
+                    }
+                },
+                error: function (xhr) {
+                    if (xhr.status === 401) {
+                        Swal.fire({ title: 'Yêu cầu đăng nhập', text: 'Bạn cần đăng nhập để thêm yêu thích!', icon: 'info', confirmButtonText: 'Đăng nhập' })
+                        .then(() => { window.location.href = '/Account/Login'; });
+                    }
+                }
+            });
+        }
+    </script>
+}

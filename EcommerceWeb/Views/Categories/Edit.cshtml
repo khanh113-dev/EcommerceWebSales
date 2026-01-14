@@ -1,0 +1,40 @@
+﻿@model EcommerceWeb.Models.Category
+
+@{
+    ViewData["Title"] = "Chỉnh sửa danh mục";
+    Layout = "_AdminLayout";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3 text-uppercase">Chỉnh sửa danh mục</h2>
+
+    <div asp-validation-summary="ModelOnly" class="validation-summary-valid"></div>
+
+    <div class="card-custom">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label fw-bold">Tên danh mục</label>
+                <input asp-for="Name" class="form-control" placeholder="Nhập tên danh mục..." />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-admin btn-admin-save">
+                    <i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi
+                </button>
+
+                <a asp-action="Index" class="btn btn-admin btn-admin-back">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

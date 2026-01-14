@@ -1,0 +1,143 @@
+﻿@model EcommerceWeb.Models.AppUser
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+}
+
+<style>
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .profile-card {
+        max-width: 480px;
+        margin: auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    .profile-header {
+        background-color: #3b78e7;
+        padding: 18px 28px;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+        color: white;
+        font-weight: 700;
+        font-size: 1.4rem;
+        text-align: center;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-body {
+        padding: 2rem 2rem 2.5rem 2rem;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    label {
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+        display: block;
+        color: #222;
+        font-size: 0.95rem;
+    }
+
+    input.form-control, textarea.form-control {
+        border-radius: 8px;
+        border: 1.3px solid #ced4da;
+        padding: 0.45rem 0.75rem;
+        font-size: 1rem;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        input.form-control[readonly] {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+            color: #6c757d;
+        }
+
+        input.form-control:focus, textarea.form-control:focus {
+            border-color: #3b78e7;
+            box-shadow: 0 0 8px rgba(59, 120, 231, 0.35);
+            outline: none;
+        }
+
+    .text-muted {
+        font-size: 0.85rem;
+        color: #6c757d !important;
+        margin-top: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-style: italic;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+        .text-muted i {
+            font-size: 1rem;
+            color: #3b78e7;
+        }
+
+    button.btn-primary {
+        background-color: #3b78e7;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 1.05rem;
+        padding: 10px 28px;
+        width: 100%;
+        text-transform: uppercase;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        letter-spacing: 0.05em;
+        transition: background-color 0.3s ease;
+        /* Bỏ icon nên không cần flex hiển thị */
+    }
+
+        button.btn-primary:hover {
+            background-color: #355fcc;
+        }
+</style>
+
+<div class="container py-5">
+    <div class="profile-card">
+        <div class="profile-header">
+            Thông tin tài khoản
+        </div>
+        <div class="card-body">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+            }
+
+            <form asp-action="UpdateInfo" method="post" autocomplete="off">
+                <div class="mb-4">
+                    <label for="emailInput">Email đăng nhập</label>
+                    <input type="text" id="emailInput" class="form-control" value="@Model.Email" readonly />
+                </div>
+
+                <div class="mb-4">
+                    <label for="fullNameInput">Họ và tên</label>
+                    <input type="text" id="fullNameInput" name="fullName" class="form-control" value="@Model.FullName" placeholder="Nhập họ tên của bạn..." required />
+                </div>
+
+                <div class="mb-4">
+                    <label for="phoneInput">Số điện thoại</label>
+                    <input type="text" id="phoneInput" name="phoneNumber" class="form-control" value="@Model.PhoneNumber" placeholder="Nhập số điện thoại..." required />
+                </div>
+
+                <div class="mb-4">
+                    <label for="addressInput">Địa chỉ giao hàng mặc định</label>
+                    <textarea id="addressInput" name="address" class="form-control" rows="3" placeholder="Ví dụ: Số 123 Đường Nguyễn Trãi, Quận 1, TP.HCM">@Model.Address</textarea>
+                    <small class="text-muted">
+                        <i class="fa fa-info-circle"></i> Địa chỉ này sẽ tự động điền khi bạn thanh toán.
+                    </small>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    LƯU THAY ĐỔI
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

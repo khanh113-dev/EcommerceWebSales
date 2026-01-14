@@ -1,0 +1,356 @@
+﻿@model List<EcommerceWeb.Models.Product>
+
+<style>
+    /* Làm đẹp thẻ sản phẩm */
+    .product__item {
+        border: 1px solid #f0f0f0;
+        border-radius: 8px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        background: #fff;
+    }
+
+        .product__item:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transform: translateY(-5px);
+            border-color: #7fad39; /* Màu xanh chủ đạo của Ogani */
+        }
+
+    .product__item__pic {
+        background-color: #f9f9f9;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .product__item__pic .zoom-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Giúp ảnh không bị méo */
+            transition: transform 0.5s;
+        }
+
+    .product__item:hover .zoom-img {
+        transform: scale(1.1);
+    }
+
+    .product__item__text {
+        padding: 20px;
+        text-align: center;
+    }
+
+        .product__item__text h6 a {
+            color: #1c1c1c;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+            .product__item__text h6 a:hover {
+                color: #7fad39;
+            }
+
+        .product__item__text span {
+            font-size: 18px;
+            color: #d0011b; /* Màu đỏ cho giá tiền */
+            font-weight: 700;
+        }
+
+    /* Làm đẹp Sidebar */
+    .sidebar__item {
+        background: #fcfcfc;
+        padding: 20px;
+        border: 1px solid #ebebeb;
+        border-radius: 5px;
+    }
+
+    .form-control {
+        border-radius: 4px;
+        border: 1px solid #e1e1e1;
+    }
+
+        .form-control:focus {
+            border-color: #7fad39;
+            box-shadow: none;
+        }
+
+    /* Custom Toast Notification (Thông báo đẹp) */
+    #custom-toast {
+        visibility: hidden;
+        min-width: 250px;
+        background-color: #333;
+        color: #fff;
+        text-align: center;
+        border-radius: 4px;
+        padding: 16px;
+        position: fixed;
+        z-index: 9999;
+        right: 30px;
+        bottom: 30px;
+        font-size: 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        opacity: 0;
+        transition: opacity 0.5s, bottom 0.5s;
+    }
+
+        #custom-toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+
+        #custom-toast.success {
+            background-color: #7fad39;
+        }
+        /* Xanh lá */
+        #custom-toast.error {
+            background-color: #d9534f;
+        }
+    /* Đỏ */
+</style>
+
+<section class="breadcrumb-section set-bg" data-setbg="/img/tech-banner.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="breadcrumb__text">
+                    <h2>DKT Shop</h2>
+                    <div class="breadcrumb__option">
+                        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                        <span>Cửa hàng</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="product spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3 col-md-5">
+                <div class="sidebar">
+                    <div class="sidebar__item">
+                        <h4 class="mb-4 font-weight-bold">Tìm kiếm & Lọc</h4>
+
+                        <form method="get" asp-action="Index" id="filterForm">
+
+                            <input type="hidden" name="sort" id="hiddenSort" value="@ViewData["CurrentSort"]" />
+
+                            <div class="form-group mb-3">
+                                <label class="small text-muted">Tên sản phẩm</label>
+                                <input type="text" name="search" value="@ViewData["CurrentSearch"]" placeholder="Nhập tên..." class="form-control" />
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label class="small text-muted">Danh mục</label>
+                                <select name="category" class="form-control">
+                                    <option value="">-- Tất cả --</option>
+                                    <option value="CPU" selected="@(ViewData["CurrentCategory"]?.ToString() == "CPU")">CPU - Vi xử lý</option>
+                                    <option value="Mainboard" selected="@(ViewData["CurrentCategory"]?.ToString() == "Mainboard")">Bo mạch chủ</option>
+                                    <option value="RAM" selected="@(ViewData["CurrentCategory"]?.ToString() == "RAM")">RAM - Bộ nhớ</option>
+                                    <option value="VGA" selected="@(ViewData["CurrentCategory"]?.ToString() == "VGA")">Card đồ họa</option>
+                                    <option value="PSU" selected="@(ViewData["CurrentCategory"]?.ToString() == "PSU")">Nguồn máy tính</option>
+                                    <option value="PC lắp sẵn" selected="@(ViewData["CurrentCategory"]?.ToString() == "PC lắp sẵn" || ViewData["CurrentCategory"]?.ToString() == "PCBuild")">PC lắp sẵn</option>
+                                </select>
+                            </div>
+
+                            <div class="price-range-wrap mb-4">
+                                <label class="small text-muted mb-2">Khoảng giá</label>
+                                <div id="price-range"></div>
+                                <div class="range-slider mt-3">
+                                    <div class="price-input d-flex justify-content-between">
+                                        <input type="text" id="minamount_display" readonly style="width:48%; font-size:13px; font-weight:bold; color:#7fad39; border:none;" />
+                                        <input type="text" id="maxamount_display" readonly style="width:48%; font-size:13px; font-weight:bold; color:#7fad39; border:none; text-align:right;" />
+                                        <input type="hidden" id="minamount" name="minPrice" />
+                                        <input type="hidden" id="maxamount" name="maxPrice" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100" style="background: #7fad39; border: none; padding: 10px;">
+                                <i class="fa fa-filter"></i> Áp dụng bộ lọc
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9 col-md-7">
+                <div class="filter__found mb-4 pb-2 border-bottom d-flex justify-content-between align-items-center">
+                    <h6><span>@Model.Count</span> sản phẩm tìm thấy</h6>
+                    <div class="filter__sort">
+                        <span>Sắp xếp theo: </span>
+                        <select id="sortSelect" onchange="submitFilterForm()" style="border:none; font-weight:bold; cursor:pointer;">
+                            <option value="">Mặc định</option>
+                            <option value="price_asc" selected="@(ViewData["CurrentSort"]?.ToString() == "price_asc")">Giá tăng dần</option>
+                            <option value="price_desc" selected="@(ViewData["CurrentSort"]?.ToString() == "price_desc")">Giá giảm dần</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    @if (Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <div class="col-lg-4 col-md-6 col-sm-6">
+                                <div class="product__item">
+                                    <div class="product__item__pic" style="position: relative; overflow: hidden; height: 270px;">
+
+                                        <a asp-controller="Product" asp-action="Details" asp-route-id="@item.Id" style="display: block; width: 100%; height: 100%;">
+                                            <img src="@item.ImageUrl" alt="@item.Name" class="zoom-img"
+                                                 style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;" />
+                                        </a>
+
+                                        <ul class="featured__item__pic__hover">
+                                            <li>
+                                                <a href="javascript:void(0);" class="ajax-add-to-wishlist" data-id="@item.Id" title="Yêu thích">
+                                                    <i class="fa fa-heart"></i>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="javascript:void(0);" class="ajax-add-to-cart" data-id="@item.Id" title="Thêm vào giỏ">
+                                                    <i class="fa fa-shopping-cart"></i>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="product__item__text">
+                                        <h6>
+                                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.Id" title="@item.Name">
+                                                @(item.Name.Length > 40 ? item.Name.Substring(0, 37) + "..." : item.Name)
+                                            </a>
+                                        </h6>
+                                        <span>@string.Format("{0:N0} ₫", item.Price)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-12 text-center py-5">
+                            <div style="color: #ccc; margin-bottom: 20px;">
+                                <i class="fa fa-search fa-5x"></i>
+                            </div>
+                            <h4>Không tìm thấy sản phẩm nào!</h4>
+                            <p class="text-muted">Hãy thử thay đổi từ khóa hoặc khoảng giá lọc.</p>
+                            <a href="/Shop" class="btn btn-outline-secondary mt-3">Xóa bộ lọc</a>
+                        </div>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="custom-toast">Thông báo</div>
+
+@section Scripts {
+    <script>
+        // === ĐÃ SỬA: Hàm này để kích hoạt form lọc khi chọn Sắp xếp ===
+        function submitFilterForm() {
+            var sortValue = document.getElementById("sortSelect").value;
+            document.getElementById("hiddenSort").value = sortValue;
+            document.getElementById("filterForm").submit();
+        }
+
+        // Hàm hiển thị Toast Notification thay vì alert()
+        function showToast(message, type = 'success') {
+            var x = document.getElementById("custom-toast");
+            x.textContent = message;
+            x.className = "show " + type;
+
+            // Ẩn sau 3 giây
+            setTimeout(function(){ x.className = x.className.replace("show", ""); }, 3000);
+        }
+
+        $(function () {
+            // === LOGIC SLIDER ===
+            $("#price-range").slider({
+                range: true,
+                min: 0,
+                max: 50000000,
+                step: 50000,
+                values: [0, 50000000],
+                slide: function (event, ui) {
+                    $("#minamount_display").val(ui.values[0].toLocaleString('vi-VN') + " ₫");
+                    $("#maxamount_display").val(ui.values[1].toLocaleString('vi-VN') + " ₫");
+                    $("#minamount").val(ui.values[0]);
+                    $("#maxamount").val(ui.values[1]);
+                }
+            });
+
+            // Set giá trị ban đầu
+            $("#minamount_display").val($("#price-range").slider("values", 0).toLocaleString('vi-VN') + " ₫");
+            $("#maxamount_display").val($("#price-range").slider("values", 1).toLocaleString('vi-VN') + " ₫");
+            $("#minamount").val($("#price-range").slider("values", 0));
+            $("#maxamount").val($("#price-range").slider("values", 1));
+
+            // === XỬ LÝ AJAX GIỎ HÀNG ===
+            $('.ajax-add-to-cart').click(function (e) {
+                e.preventDefault();
+                var id = $(this).data('id');
+                var $icon = $(this).find('i');
+
+                // Hiệu ứng loading nhẹ trên icon
+                $icon.removeClass('fa-shopping-cart').addClass('fa-spinner fa-spin');
+
+                $.ajax({
+                    url: '/Order/Add',
+                    type: 'POST',
+                    data: { id: id },
+                    success: function (res) {
+                        // Cập nhật số trên Header
+                        if (window.updateCartBadge && res.cartCount !== undefined) {
+                            window.updateCartBadge(res.cartCount);
+                        } else {
+                            // Fallback nếu không có hàm update
+                        }
+
+                        // Reset icon & Báo thành công bằng Toast
+                        $icon.removeClass('fa-spinner fa-spin').addClass('fa-check');
+                        setTimeout(function(){ $icon.removeClass('fa-check').addClass('fa-shopping-cart'); }, 2000);
+
+                        showToast("Đã thêm vào giỏ hàng!", "success");
+                    },
+                    error: function () {
+                        $icon.removeClass('fa-spinner fa-spin').addClass('fa-shopping-cart');
+                        showToast("Lỗi khi thêm giỏ hàng.", "error");
+                    }
+                });
+            });
+
+            // === XỬ LÝ AJAX YÊU THÍCH ===
+            $('.ajax-add-to-wishlist').click(function (e) {
+                e.preventDefault();
+                var id = $(this).data('id');
+                var $icon = $(this).find('i');
+
+                $icon.removeClass('fa-heart').addClass('fa-spinner fa-spin');
+
+                $.ajax({
+                    url: '/Wishlist/Add',
+                    type: 'POST',
+                    data: { id: id },
+                    success: function (res) {
+                        if (window.updateWishlistBadge && res.wishlistCount !== undefined) {
+                            window.updateWishlistBadge(res.wishlistCount);
+                        }
+
+                        $icon.removeClass('fa-spinner fa-spin').addClass('fa-heart');
+                        $icon.css('color', '#d0011b'); // Đổi màu tim sang đỏ
+
+                        showToast("Đã thêm vào yêu thích!", "success");
+                    },
+                    error: function () {
+                         $icon.removeClass('fa-spinner fa-spin').addClass('fa-heart');
+                         showToast("Lỗi khi thêm yêu thích.", "error");
+                    }
+                });
+            });
+        });
+    </script>
+}

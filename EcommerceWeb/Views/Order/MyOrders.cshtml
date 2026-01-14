@@ -1,0 +1,401 @@
+﻿@model List<EcommerceWeb.Models.Order>
+
+@{
+    ViewData["Title"] = "Lịch sử đơn hàng";
+}
+
+<style>
+    /* --- Cấu trúc chung --- */
+    body {
+        background-color: #f5f7fa;
+    }
+
+    .breadcrumb-section {
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        padding: 60px 0;
+        margin-bottom: 30px;
+        position: relative;
+    }
+
+    .breadcrumb-text {
+        text-align: center;
+        color: #ffffff !important;
+    }
+
+        .breadcrumb-text h2 {
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            color: #ffffff !important;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .breadcrumb-text div,
+        .breadcrumb-text a,
+        .breadcrumb-text span {
+            color: #e0e0e0 !important;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+
+            .breadcrumb-text a:hover {
+                color: #ffffff !important;
+                text-decoration: underline;
+            }
+
+    /* --- Bảng đơn hàng Modern --- */
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 15px;
+        min-width: 800px;
+    }
+
+        .custom-table thead th {
+            border: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #6c757d;
+            font-size: 0.85rem;
+            padding: 0 15px 10px 20px;
+            letter-spacing: 0.5px;
+            text-align: left;
+        }
+
+        .custom-table tbody tr {
+            background-color: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+        }
+
+            .custom-table tbody tr:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            }
+
+        .custom-table tbody td {
+            border: none;
+            padding: 20px;
+            vertical-align: middle;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .custom-table tbody tr td:first-child {
+            border-top-left-radius: 10px;
+            border-bottom-left-radius: 10px;
+        }
+
+        .custom-table tbody tr td:last-child {
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+        }
+
+    /* --- Typography & Elements --- */
+    .order-id-link {
+        font-weight: 700;
+        color: #2c3e50;
+        text-decoration: none;
+        background: #e9ecef;
+        padding: 5px 10px;
+        border-radius: 5px;
+        transition: 0.2s;
+    }
+
+        .order-id-link:hover {
+            background: #dfe6ed;
+            color: #000;
+        }
+
+    .total-price {
+        color: #d63031;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    /* --- Status Badges --- */
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .status-pending-cod {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-pending-online {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .status-paid {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-shipped {
+        background: #cce5ff;
+        color: #004085;
+    }
+
+    .status-completed {
+        background: #28a745;
+        color: #fff;
+    }
+
+    .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .status-note {
+        display: block;
+        font-size: 0.7rem;
+        color: #888;
+        margin-top: 4px;
+        font-style: italic;
+    }
+
+    /* --- Buttons --- */
+    .action-btn {
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none !important;
+        white-space: nowrap;
+        margin-right: 8px;
+    }
+
+    .btn-detail {
+        background: #fff;
+        color: #0d6efd;
+        border: 1px solid #0d6efd;
+    }
+
+        .btn-detail:hover {
+            background: #0d6efd;
+            color: #fff;
+        }
+
+    .btn-pay {
+        background: #0984e3;
+        color: #fff;
+    }
+
+        .btn-pay:hover {
+            background: #74b9ff;
+            color: #fff;
+        }
+
+    .btn-received {
+        background: #00b894;
+        color: #fff;
+    }
+
+        .btn-received:hover {
+            background: #55efc4;
+            color: #fff;
+        }
+
+    .btn-cancel-order {
+        background: #fff;
+        color: #ff7675;
+        border: 1px solid #ff7675;
+    }
+
+        .btn-cancel-order:hover {
+            background: #ff7675;
+            color: #fff;
+        }
+
+    /* --- Empty State --- */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+        .empty-state img {
+            width: 150px;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h5 {
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+    /* ============================================================
+           FIX FONT + CHỮ IN HOA (QUAN TRỌNG)
+           - Vì trang này dùng class .breadcrumb-text (không phải breadcrumb__text)
+           - Chống bị theme Montserrat/text-transform override
+           ============================================================ */
+    .breadcrumb-section,
+    .breadcrumb-section .breadcrumb-text,
+    .breadcrumb-section .breadcrumb-text h2,
+    .breadcrumb-section .breadcrumb-text a,
+    .breadcrumb-section .breadcrumb-text span {
+        font-family: var(--font-main, "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif) !important;
+    }
+
+        .breadcrumb-section .breadcrumb-text h2 {
+            text-transform: uppercase !important;
+        }
+</style>
+
+<section class="breadcrumb-section">
+    <div class="container">
+        <div class="breadcrumb-text">
+            <h2>Lịch sử mua hàng</h2>
+            <div>
+                <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                <span class="mx-2">/</span>
+                <span>Đơn hàng của tôi</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container pb-5">
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th width="15%">Mã đơn</th>
+                        <th width="20%">Ngày đặt</th>
+                        <th width="20%">Tổng tiền</th>
+                        <th width="20%">Trạng thái</th>
+                        <th width="25%">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="Status" asp-route-id="@item.Id" class="order-id-link">
+                                    #@item.Id
+                                </a>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-column">
+                                    <span style="font-weight:600">@item.CreatedAt.ToString("dd/MM/yyyy")</span>
+                                    <span style="font-size:0.8rem; color:#888">@item.CreatedAt.ToString("HH:mm")</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="total-price">@string.Format("{0:N0}", item.Total) đ</span>
+                            </td>
+                            <td>
+                                @{
+                                    var status = item.Status;
+                                    var payMethod = item.PaymentMethod;
+                                    var badgeClass = "";
+                                    var displayText = "";
+                                    var extraNote = "";
+                                    var icon = "";
+
+                                    switch (status)
+                                    {
+                                        case "Pending":
+                                            if (payMethod == "COD") { badgeClass = "status-pending-cod"; displayText = "Chờ xác nhận"; icon = "fa-clock-o"; }
+                                            else { badgeClass = "status-pending-online"; displayText = "Chờ thanh toán"; icon = "fa-credit-card"; }
+                                            break;
+                                        case "Paid": badgeClass = "status-paid"; displayText = "Đã thanh toán"; extraNote = "Chờ gửi hàng"; icon = "fa-check-circle"; break;
+                                        case "PaymentFailed": badgeClass = "status-cancelled"; displayText = "Lỗi thanh toán"; icon = "fa-exclamation-triangle"; break;
+                                        case "Shipped": badgeClass = "status-shipped"; displayText = "Đang giao hàng"; icon = "fa-truck"; break;
+                                        case "Completed": badgeClass = "status-completed"; displayText = "Hoàn thành"; icon = "fa-star"; break;
+                                        case "Cancelled":
+                                        case "CancelledByCustomer": badgeClass = "status-cancelled"; displayText = "Đã hủy"; icon = "fa-times-circle"; break;
+                                        default: badgeClass = "status-cancelled"; displayText = "Khác"; break;
+                                    }
+                                }
+                                <div class="d-flex flex-column align-items-start">
+                                    <span class="status-badge @badgeClass">
+                                        @if (!string.IsNullOrEmpty(icon))
+                                        {
+                                            <i class="fa @icon me-1"></i>
+                                        }
+                                        @displayText
+                                    </span>
+                                    @if (!string.IsNullOrEmpty(extraNote))
+                                    {
+                                        <span class="status-note">@extraNote</span>
+                                    }
+                                </div>
+                            </td>
+
+                            <td class="text-start">
+                                <div class="d-flex justify-content-start align-items-center">
+
+                                    <a asp-action="Status" asp-route-id="@item.Id" class="action-btn btn-detail" title="Xem chi tiết đơn hàng">
+                                        <i class="fa fa-eye"></i> Chi tiết
+                                    </a>
+
+                                    @if (item.Status == "Shipped")
+                                    {
+                                        <form asp-action="ConfirmReceived" asp-route-id="@item.Id" method="post" style="display:inline;">
+                                            <button type="submit" class="action-btn btn-received" onclick="return confirm('Xác nhận đã nhận được hàng?');">
+                                                <i class="fa fa-check"></i> Nhận hàng
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (item.PaymentMethod == "Online" && (item.Status == "Pending" || item.Status == "PaymentFailed"))
+                                    {
+                                        <a asp-action="RetryPayment" asp-route-id="@item.Id" class="action-btn btn-pay">
+                                            Thanh toán
+                                        </a>
+                                    }
+
+                                    @if (item.Status == "Pending" || item.Status == "PaymentFailed")
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn này?');" style="display:inline;">
+                                            <button type="submit" class="action-btn btn-cancel-order" title="Hủy đơn">
+                                                <i class="fa fa-trash"></i> Hủy
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <img src="https://cdn-icons-png.flaticon.com/512/11329/11329060.png" alt="Empty Cart">
+            <h5>Bạn chưa có đơn hàng nào!</h5>
+            <p class="text-muted mb-4">Hãy khám phá các sản phẩm công nghệ mới nhất tại DKT Shop.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary px-4 py-2 rounded-pill fw-bold">
+                MUA SẮM NGAY
+            </a>
+        </div>
+    }
+</div>

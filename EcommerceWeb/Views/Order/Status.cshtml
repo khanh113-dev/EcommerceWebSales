@@ -1,0 +1,186 @@
+﻿@model EcommerceWeb.Models.Order
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng #" + Model.Id;
+}
+@functions {
+    public (string css, string text) GetStatusBadge(string status)
+    {
+        return status switch
+        {
+            "Pending" => ("bg-warning text-dark", "⏳ Chờ xử lý"),
+            "Paid" => ("bg-info text-white", "☑️ Đã thanh toán"),
+            "Shipped" => ("bg-primary text-white", "🚚 Đang giao hàng"),
+            "Completed" => ("bg-success text-white", "✅ Giao thành công"),
+            "Cancelled" => ("bg-secondary text-white", "❌ Đã hủy"),
+            _ => ("bg-light text-dark", status ?? "N/A")
+        };
+    }
+}
+
+<section class="breadcrumb-section set-bg" style="background-image: url('/img/tech-banner.jpg'); background-size: cover; height: 150px; display: flex; align-items: center; position: relative;">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6);"></div>
+    <div class="container" style="position: relative; z-index: 2;">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="breadcrumb__text">
+                    <h2 style="color: #fff; font-weight: 800; text-transform: uppercase;">Chi tiết đơn hàng</h2>
+                    <div class="breadcrumb__option">
+                        <a asp-controller="Order" asp-action="MyOrders" style="color: #eee;">Lịch sử đơn hàng</a>
+                        <span style="color: #fff;"> / #@Model.Id</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="shoping-cart spad" style="background: #f5f5f5; padding: 50px 0;">
+    <div class="container">
+
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success">@TempData["Message"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card" style="border: none; border-radius: 8px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); overflow: hidden;">
+
+                    <div class="card-header" style="background: #fff; border-bottom: 2px solid #f0f0f0; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                        <div>
+                            <h4 style="font-weight: 800; color: #333; margin: 0;">ĐƠN HÀNG #@Model.Id</h4>
+                            <span style="font-size: 14px; color: #777;">Ngày đặt: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                        @{
+                            var st = GetStatusBadge(Model.Status);
+                        }
+                        <div>
+                            <span class="badge status-badge @st.css">@st.text</span>
+                        </div>
+
+                    </div>
+
+                    <div class="card-body" style="padding: 30px;">
+                        <div class="row mb-4">
+                            <div class="col-md-6" style="border-right: 1px solid #eee;">
+                                <h5 style="font-weight: 700; margin-bottom: 15px; color: #007bff;"><i class="fa fa-user"></i> Người nhận</h5>
+                                <p style="margin-bottom: 5px;"><strong>Họ tên:</strong> @Model.FullName</p>
+                                <p style="margin-bottom: 5px;"><strong>SĐT:</strong> @Model.Phone</p>
+                                <p style="margin-bottom: 5px;"><strong>Email:</strong> @Model.Email</p>
+                                <p style="margin-bottom: 5px;"><strong>Địa chỉ:</strong> @Model.Address</p>
+                            </div>
+                            <div class="col-md-6" style="padding-left: 30px;">
+                                <h5 style="font-weight: 700; margin-bottom: 15px; color: #007bff;"><i class="fa fa-info-circle"></i> Thông tin khác</h5>
+                                <p style="margin-bottom: 5px;">
+                                    <strong>Thanh toán:</strong>
+                                    @(Model.PaymentMethod == "COD" ? "Tiền mặt khi nhận (COD)" : Model.PaymentMethod)
+                                </p>
+                                <p style="margin-bottom: 5px;"><strong>Ghi chú:</strong> @(string.IsNullOrEmpty(Model.Notes) ? "Không có" : Model.Notes)</p>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered" style="border-color: #f0f0f0;">
+                                <thead style="background: #f9f9f9;">
+                                    <tr>
+                                        <th style="width: 80px;">Hình ảnh</th>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center">Giá</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th class="text-right">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var detail in Model.Details)
+                                    {
+                                        <tr>
+                                            <td class="text-center" style="vertical-align: middle;">
+                                                <div style="width: 60px; height: 60px; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 0 auto; background: #fff;">
+                                                    @if (detail.Product != null && !string.IsNullOrEmpty(detail.Product.ImageUrl))
+                                                    {
+                                                        <img src="@detail.Product.ImageUrl" style="width: 100%; height: 100%; object-fit: cover;" alt="Product">
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="fa fa-image text-muted"></i>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td style="vertical-align: middle;">
+                                                <span style="font-weight: 600; color: #333;">@(detail.Product?.Name ?? detail.ProductName)</span>
+                                            </td>
+                                            <td class="text-center" style="vertical-align: middle;">@string.Format("{0:N0}", detail.UnitPrice) đ</td>
+                                            <td class="text-center" style="vertical-align: middle;">x @detail.Quantity</td>
+                                            <td class="text-right" style="font-weight: 700; vertical-align: middle;">
+                                                @string.Format("{0:N0}", detail.UnitPrice * detail.Quantity) đ
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    @{
+                                        // Tính toán số liệu giảm giá
+                                        var subTotal = Model.Details.Sum(x => x.UnitPrice * x.Quantity);
+                                        var discountAmount = subTotal - Model.Total;
+                                    }
+                                    <tr>
+                                        <td colspan="4" class="text-right" style="font-weight: 700;">Tạm tính:</td>
+                                        <td class="text-right">@string.Format("{0:N0}", subTotal) đ</td>
+                                    </tr>
+
+                                    @if (discountAmount > 0)
+                                    {
+                                        <tr style="color: #28a745;">
+                                            <td colspan="4" class="text-right" style="font-weight: 700;">
+                                                <i class="fa fa-ticket"></i> Đã áp mã giảm giá:
+                                            </td>
+                                            <td class="text-right">
+                                                - @string.Format("{0:N0}", discountAmount) đ
+                                            </td>
+                                        </tr>
+                                    }
+
+                                    <tr style="background: #fffdfd;">
+                                        <td colspan="4" class="text-right" style="font-weight: 800; font-size: 18px; color: #333;">TỔNG CỘNG:</td>
+                                        <td class="text-right" style="font-weight: 800; font-size: 20px; color: #dd2222;">
+                                            @string.Format("{0:N0}", Model.Total) đ
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card-footer" style="background: #fff; padding: 20px 30px; border-top: 1px solid #f0f0f0; text-align: right;">
+                        <a asp-action="MyOrders" class="btn btn-secondary btn-lg" style="margin-left: 10px;">Quay lại</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .status-badge {
+        font-size: 14px;
+        padding: 8px 15px;
+        border-radius: 20px;
+    }
+
+    .table th {
+        font-weight: 700;
+        background: #f8f9fa;
+        vertical-align: middle;
+    }
+
+    .btn-lg {
+        padding: 10px 25px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+</style>

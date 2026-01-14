@@ -1,0 +1,61 @@
+﻿@{
+    Layout = "_AdminLayout"; // Giữ nguyên layout quản trị riêng của bạn
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Trang quản trị</h2>
+    <p class="lead">Xin chào Admin, đây là trang tổng quan hệ thống.</p>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fa fa-box"></i> Quản lý sản phẩm</h5>
+                    <p class="card-text">Thêm, sửa, xóa và xem danh sách sản phẩm.</p>
+                    <a asp-controller="AdminProduct" asp-action="Index" class="btn btn-primary">Đi tới</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fa fa-shopping-cart"></i> Quản lý đơn hàng</h5>
+                    <p class="card-text">Theo dõi và xử lý các đơn hàng của khách.</p>
+                    <a asp-controller="AdminOrder" asp-action="Index" class="btn btn-primary">Đi tới</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card text-center h-100 border-success">
+                <div class="card-body">
+                    <h5 class="card-title text-success"><i class="fa fa-tags"></i> Mã giảm giá (Coupon)</h5>
+                    <p class="card-text">Tạo mã khuyến mãi và quản lý lượt dùng.</p>
+                    <a asp-controller="Coupons" asp-action="Index" class="btn btn-success">Đi tới</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fa fa-line-chart"></i> Doanh thu</h5>
+                    <p class="card-text">Xem báo cáo doanh thu và thống kê bán hàng.</p>
+                    <a asp-controller="Admin" asp-action="Revenue" class="btn btn-primary">Đi tới</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fa fa-list"></i> Danh mục</h5>
+                    <p class="card-text">Xem và chỉnh sửa danh mục bán hàng.</p>
+                    <a asp-controller="Categories" asp-action="Index" class="btn btn-primary">Đi tới</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

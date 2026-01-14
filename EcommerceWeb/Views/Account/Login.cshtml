@@ -1,0 +1,322 @@
+﻿@model EcommerceWeb.ViewModels.LoginViewModel
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+
+<style>
+    /* Xóa body style để không đụng độ với Layout chính */
+
+    /* Chỉnh lại container để nó nằm gọn gàng giữa Header và Footer */
+    .login-wrapper {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 80px 0; /* Cách trên dưới để không dính Header/Footer */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        /* Không dùng min-height: 100vh nữa vì sẽ làm trang quá dài khi có thêm footer */
+        min-height: 600px;
+    }
+
+    .login-card {
+        background: white;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+        animation: slideUp 0.5s ease-out;
+        /* Thêm margin để không bị sát lề trên mobile */
+        margin: 0 15px;
+    }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Header Form */
+    .login-header {
+        padding: 35px 30px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        text-align: center;
+        /* Sửa lại border-radius để khớp */
+        border-radius: 20px 20px 0 0;
+    }
+
+        .login-header h2 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            font-family: 'Poppins', sans-serif;
+            color: #fff !important; /* Force màu trắng */
+        }
+
+        .login-header p {
+            margin-top: 8px;
+            color: #c7c9e9;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+        }
+
+    /* Body Form */
+    .login-body {
+        padding: 35px 30px 40px;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+            font-family: 'Poppins', sans-serif;
+        }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        font-size: 15px;
+        border-radius: 10px;
+        border: 1.8px solid #ddd;
+        background-color: #fafafa;
+        transition: 0.3s ease;
+        height: auto; /* Fix lỗi css đè chiều cao */
+    }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            background-color: white;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.3);
+        }
+
+    /* Checkbox & Forgot Password */
+    .login-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        font-weight: 600;
+        color: #454545;
+        font-size: 14px;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        margin: 0;
+        padding-left: 0; /* Reset padding bootstrap */
+    }
+
+    .form-check-input {
+        width: 18px;
+        height: 18px;
+        margin-right: 8px;
+        cursor: pointer;
+        flex-shrink: 0;
+        position: relative;
+        margin-top: 0;
+    }
+
+    .form-check-label {
+        cursor: pointer;
+        margin: 0;
+        user-select: none;
+        line-height: 1.2;
+        font-weight: 600;
+        color: #3f3f70;
+    }
+
+    .forgot-password a {
+        text-decoration: none;
+        color: #667eea;
+        transition: color 0.3s ease;
+        font-weight: 600;
+    }
+
+        .forgot-password a:hover {
+            color: #4a43a1;
+            text-decoration: underline;
+        }
+
+    /* Button */
+    .btn-login {
+        width: 100%;
+        padding: 14px 0;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: box-shadow 0.3s ease, background 0.3s ease;
+        text-transform: uppercase;
+        font-family: 'Poppins', sans-serif;
+    }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #5a6cd6, #674fab);
+            box-shadow: 0 6px 25px rgba(118, 75, 162, 0.5);
+            color: #fff;
+        }
+
+    /* Validation & Alerts */
+    .validation-summary {
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        border-radius: 8px;
+        padding: 12px 15px;
+        margin-bottom: 20px;
+        color: #721c24;
+        font-size: 13px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+        .validation-summary ul {
+            margin-bottom: 0;
+            padding-left: 15px;
+        }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 13px;
+        margin-top: 5px;
+        display: block;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .alert-success {
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+        padding: 12px 15px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+    }
+
+    /* Divider */
+    .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 30px 0 15px;
+        position: relative;
+        font-family: 'Poppins', sans-serif;
+    }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px solid #e0e0e0;
+            margin: 0 10px;
+            height: 1px;
+        }
+
+        .divider span {
+            font-size: 14px;
+            color: #999;
+        }
+
+    /* Register Link */
+    .register-link {
+        font-size: 14px;
+        color: #454545;
+        text-align: center;
+        margin-top: 15px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+        .register-link a {
+            color: #667eea;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+            .register-link a:hover {
+                color: #4a43a1;
+                text-decoration: underline;
+            }
+</style>
+
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="login-header">
+            <h2>Welcome Back</h2>
+            <p>Đăng nhập để tiếp tục mua sắm</p>
+        </div>
+
+        <div class="login-body">
+
+            @* Thông báo đăng ký thành công nếu có từ TempData *@
+            @if (TempData["RegisterSuccess"] != null)
+            {
+                <div class="alert-success">
+                    @TempData["RegisterSuccess"]
+                </div>
+            }
+
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+                <div class="form-group">
+                    <label asp-for="Email">Email</label>
+                    <input asp-for="Email" class="form-control" placeholder="example@email.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password">Mật khẩu</label>
+                    <input asp-for="Password" class="form-control" placeholder="Nhập mật khẩu" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="login-options">
+                    <div class="form-check">
+                        <input asp-for="RememberMe" class="form-check-input" id="rememberMe" />
+                        <label for="rememberMe" class="form-check-label">Remember Me</label>
+                    </div>
+                    <div class="forgot-password">
+                        <a asp-action="ForgotPassword">Quên mật khẩu?</a>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login">Đăng nhập</button>
+            </form>
+
+            <div class="divider"><span>hoặc</span></div>
+
+            <div class="register-link">
+                Chưa có tài khoản? <a asp-action="Register">Đăng ký ngay</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

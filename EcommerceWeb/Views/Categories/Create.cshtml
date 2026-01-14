@@ -1,0 +1,41 @@
+﻿@model EcommerceWeb.Models.Category
+
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Thêm danh mục mới";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3 text-uppercase">Thêm danh mục mới</h2>
+
+    <!-- chỉ hiện khi có lỗi, không tạo thanh đỏ thừa -->
+    <div asp-validation-summary="All" class="validation-summary-valid"></div>
+
+    <form asp-action="Create" method="post">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-bold"></label>
+                    <input asp-for="Name" class="form-control" placeholder="Nhập tên danh mục..." />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-admin btn-admin-save">
+                <i class="fa-solid fa-floppy-disk"></i> Lưu
+            </button>
+
+            <a asp-action="Index" class="btn btn-admin btn-admin-back">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

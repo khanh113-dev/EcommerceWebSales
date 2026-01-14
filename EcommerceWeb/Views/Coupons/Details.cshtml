@@ -1,0 +1,69 @@
+﻿@model EcommerceWeb.Models.Coupon
+
+@{
+    ViewData["Title"] = "Chi tiết mã";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Chi tiết mã giảm giá</h6>
+    </div>
+    <div class="card-body">
+        <dl class="row" style="font-size: 15px;">
+            <dt class="col-sm-3">Mã Code:</dt>
+            <dd class="col-sm-9 font-weight-bold text-primary" style="font-size: 18px; letter-spacing: 1px;">
+                @Model.Code
+            </dd>
+
+            <dt class="col-sm-3">Giá trị giảm:</dt>
+            <dd class="col-sm-9 font-weight-bold text-success">
+                @if (Model.DiscountType == "Percent")
+                {
+                    <span>@Model.DiscountValue %</span>
+                    <span class="text-muted font-weight-normal ml-2" style="font-size: 13px;">(Giảm theo phần trăm)</span>
+                }
+                else
+                {
+                    <span>@string.Format("{0:N0}", Model.DiscountValue) đ</span>
+                    <span class="text-muted font-weight-normal ml-2" style="font-size: 13px;">(Giảm tiền trực tiếp)</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Số lượng còn:</dt>
+            <dd class="col-sm-9">@Model.Quantity</dd>
+
+            <dt class="col-sm-3">Giới hạn mỗi người:</dt>
+            <dd class="col-sm-9">@Model.UsageLimitPerUser lần</dd>
+
+            <dt class="col-sm-3">Ngày hết hạn:</dt>
+            <dd class="col-sm-9">@Model.ExpiryDate.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Trạng thái:</dt>
+            <dd class="col-sm-9">
+                @if (Model.IsActive)
+                {
+                    <span class="badge badge-success">Đang hoạt động</span>
+                }
+                else
+                {
+                    <span class="badge badge-secondary">Đã khóa</span>
+                }
+
+                @if (Model.ExpiryDate < DateTime.Now)
+                {
+                    <span class="badge badge-danger ml-2">Đã hết hạn</span>
+                }
+            </dd>
+        </dl>
+
+        <div class="mt-4">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning shadow-sm text-white">
+                <i class="fa fa-pencil"></i> Sửa
+            </a>
+            <a asp-action="Index" class="btn btn-secondary shadow-sm ml-2">
+                <i class="fa fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
